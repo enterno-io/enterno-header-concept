@@ -18,6 +18,7 @@
     if (!openBtn) return;
     openBtn.setAttribute('aria-expanded', 'false');
     panelOf(openBtn).hidden = true;
+    closeTeams();
     if (focusBack) openBtn.focus();
     openBtn = null;
   }
@@ -50,6 +51,18 @@
   var total = TOOLS.reduce(function (n, c) { return n + c.items.length; }, 0);
   var byHref = {};
   TOOLS.forEach(function (g) { g.items.forEach(function (it) { byHref[it.h] = it; }); });
+  /* недавние инструменты: последние 5 открытых, в localStorage этого браузера */
+  var byUrl = {};
+  TOOLS.forEach(function (g) { g.items.forEach(function (it) { byUrl[turl(it.h)] = it; }); });
+  var RK = 'ent-recent';
+  function recentGet() { try { var v = JSON.parse(localStorage.getItem(RK) || '[]'); return Array.isArray(v) ? v : []; } catch (e) { return []; } }
+  function recentPut(h) {
+    if (!byUrl[h]) return;
+    try { localStorage.setItem(RK, JSON.stringify([h].concat(recentGet().filter(function (x) { return x !== h; })).slice(0, 5))); } catch (e) { /* приватный режим */ }
+  }
+  document.addEventListener('click', function (e) {
+    var a = e.target.closest('a[href]'); if (a) recentPut(a.href.split('?')[0]);
+  });
   var CATS = [{ name: S.grpPop, i: 'flame', a: '/tools', items: TD.popular.map(function (h) { return byHref[h]; }).filter(Boolean) }].concat(TOOLS);
   function toolLink(it, cls) {
     var a = document.createElement('a');
@@ -141,8 +154,10 @@
       // ?url= сейчас подхватывает только /health (health.php); SSL и DNS адрес из ссылки не берут
       res.push({ g: S.grpCheck, t: S.chkHealth.replace('%s', host), h: turl('/health') + '?url=' + encodeURIComponent(host), i: 'activity', k: 'Health Score' });
     }
-    if (!q) res = res.concat(idx.filter(function (x) { return x.g === S.grpAct && visible(x); }), S.popular.map(function (p) {
-      var f = byHref[p]; return f && { g: S.grpPop, t: f.t, h: turl(f.h), i: f.i, k: f.d };
+    if (!q) res = res.concat(recentGet().map(function (h) {
+      var f = byUrl[h]; return f && { g: S.grpRecent, t: f.t, h: h, i: f.i || 'clock', k: f.d };
+    }).filter(Boolean), idx.filter(function (x) { return x.g === S.grpAct && visible(x); }), S.popular.map(function (p) {
+      var f = byHref[p]; return f && recentGet().indexOf(turl(f.h)) < 0 && { g: S.grpPop, t: f.t, h: turl(f.h), i: f.i, k: f.d };
     }).filter(Boolean));
     else {
       var words = q.split(/\s+/);
@@ -231,6 +246,48 @@
       else if (openBtn) closePanel(true);
       else if (!drawer.hidden) closeDrawer(true);
     }
+  });
+
+  /* ── рабочее пространство (команда) ── */
+  function closeTeams() {
+    document.querySelectorAll('.team__btn[aria-expanded="true"]').forEach(function (b) { b.setAttribute('aria-expanded', 'false'); document.getElementById(b.getAttribute('aria-controls')).hidden = true; });
+  }
+  document.querySelectorAll('.team__btn').forEach(function (b) {
+    var box = document.getElementById(b.getAttribute('aria-controls'));
+    b.addEventListener('click', function () { var o = b.getAttribute('aria-expanded') === 'true'; closeTeams(); if (!o) { b.setAttribute('aria-expanded', 'true'); box.hidden = false; } });
+  });
+  document.querySelectorAll('[data-team]').forEach(function (o) {
+    o.addEventListener('click', function () {
+      var k = o.getAttribute('data-team'), name = o.querySelector('b').textContent;
+      document.querySelectorAll('[data-team]').forEach(function (x) { x.setAttribute('aria-current', String(x.getAttribute('data-team') === k)); });
+      document.querySelectorAll('[data-team-name]').forEach(function (x) { x.textContent = name; });
+      document.querySelectorAll('[data-team-ini]').forEach(function (x) { x.textContent = name.charAt(0); });
+      var btn = o.closest('.team').querySelector('.team__btn'); closeTeams(); btn.focus();
+    });
+  });
+  document.addEventListener('keydown', function (e) {
+    var open = document.querySelector('.team__btn[aria-expanded="true"]');
+    if (e.key === 'Escape' && open) { e.stopImmediatePropagation(); closeTeams(); open.focus(); }
+  }, true);
+
+  /* ── прототип: состояние аккаунта (лимит, инцидент, тариф, команды) ── */
+  var ST = S.st, body = document.body;
+  function applyState() {
+    var plan = body.getAttribute('data-plan'), u = ST.usage[plan + '-' + body.getAttribute('data-usage')];
+    document.querySelectorAll('[data-st-used]').forEach(function (x) { x.textContent = u[0]; });
+    document.querySelectorAll('.bar__fill').forEach(function (x) { x.setAttribute('data-w', u[1]); });
+    document.querySelectorAll('.plan-use .bar').forEach(function (x) { x.setAttribute('aria-label', x.getAttribute('aria-label').replace(/:.*/, ': ' + u[0])); });
+    document.querySelectorAll('[data-st-left]').forEach(function (x) { x.textContent = ST.left[plan]; });
+    document.querySelectorAll('[data-st-plan-btn]').forEach(function (x) { x.textContent = ST.btnPlan[plan]; });
+    var aria = ST.aria.replace('%s', u[0]).replace('%p', ST.plan[plan]);
+    document.querySelectorAll('.usage, .d-usage').forEach(function (x) { x.setAttribute('aria-label', aria); });
+  }
+  var ON = { usage: 'high', inc: '1', plan: 'paid', teams: '3' }, OFF = { usage: 'low', inc: '0', plan: 'free', teams: '1' };
+  document.querySelectorAll('[data-st]').forEach(function (b) {
+    b.addEventListener('click', function () {
+      var k = b.getAttribute('data-st'), on = b.getAttribute('aria-pressed') !== 'true';
+      b.setAttribute('aria-pressed', String(on)); body.setAttribute('data-' + k, on ? ON[k] : OFF[k]); applyState();
+    });
   });
 
   /* ── прототип: гость или вошедший ── */

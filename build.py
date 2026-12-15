@@ -68,6 +68,17 @@ T = {
   incl=['Проверка раз в 5 минут', 'История 14 дней', '1 регион проверки', 'Массовая проверка до 10 адресов', 'Оповещения в Telegram и на почту', '69 инструментов без ограничений'],
   nextShort='«Следопыт» за 299 ₽/мес: 30 мониторов, проверка раз в 3 минуты, история 30 дней',
   statusOk='3 монитора работают, открытых инцидентов нет',
+  st=dict(
+   usage={'free-low': ('3 из 10', 30), 'free-high': ('9 из 10', 90), 'paid-low': ('42 из 150', 28), 'paid-high': ('141 из 150', 94)},
+   aria='Мониторы: занято %s по тарифу «%p». Открыть мониторы', left={'free': 'Остался 1 монитор', 'paid': 'Осталось 9 мониторов'},
+   plan={'free': 'Разведчик', 'paid': 'Штурман'}, btnPlan={'free': 'Тариф «Разведчик»', 'paid': 'Тариф «Штурман»'}),
+  upShort='Повысить', upAria='Повысить тариф: мониторы почти закончились',
+  paidKind='платный тариф', paidIncl=['Проверка раз в минуту', 'История 90 дней', '12 регионов проверки', 'Массовая проверка до 50 адресов', 'RUM: Web Vitals посетителей', 'Команда до 5 человек, еженедельные отчеты'],
+  payNext='Следующий платеж', payWhen='1 490 ₽, 15 января 2027', payCard='Продление автоматически, карта •• 4242',
+  statusInc='Не отвечает shop-romashka.ru уже 12 минут', incSr='есть открытый инцидент',
+  teamH='Рабочее пространство', teams=[('Личное', 'Только вы'), ('Ромашка, интернет-магазин', '5 участников'), ('Агентство «Север»', '3 участника')],
+  langNames=[('ru', 'Русский'), ('en', 'English')],
+  stateH='Состояние аккаунта', stateL=[('usage', 'Лимит почти исчерпан'), ('inc', 'Открытый инцидент'), ('plan', 'Платный тариф'), ('teams', 'Несколько команд')],
   needPlan='с тарифа «Штурман»',
   cabGroups=[
    ('Наблюдение', [('Мониторы', 'Доступность, SSL, DNS, ping', '/monitors', 'activity'), ('Инциденты', 'Что падало и сколько длилось', '/incidents', 'alert-triangle'),
@@ -87,7 +98,7 @@ T = {
   logout='Выйти',
   cmdLabel='Поиск по сайту', cmdPh='Инструмент, страница или адрес сайта', cmdNav='выбрать', cmdOpen='открыть', cmdClose='закрыть',
   langRow='Язык',
-  demoH='Шапка enterno.io: концепт, версия 2', demoLead='Весь функционал сайта в четырех меню: продукт, 69 инструментов с иконками и описаниями, ресурсы, а после входа — кабинет с понятным тарифом. Попробуйте: нажмите «/», откройте меню или переключитесь на «Вошел в аккаунт».',
+  demoH='Шапка enterno.io: концепт, версия 2', demoLead='Весь функционал сайта в четырех меню: продукт, 69 инструментов с иконками и описаниями, ресурсы, а после входа — кабинет с понятным тарифом. Попробуйте: нажмите «/», откройте меню или переключитесь на «Вошел в аккаунт»: тогда появятся переключатели состояний — лимит почти исчерпан, открытый инцидент, платный тариф, несколько команд.',
   guest='Гость', member='Вошел в аккаунт',
   cards=[
    ('Инструменты читаются с первого взгляда', ['У каждой проверки своя иконка и описание в одну строку, как в каталоге /tools.', 'Вкладки разделов с иконками и числом проверок, первая — «Популярное».', 'В телефоне разделы раскрываются по одному, внутри — те же иконки и описания.']),
@@ -105,7 +116,7 @@ T = {
    'Меню открывается по клику и с клавиатуры, Esc закрывает, на телефоне — разделы по одному.',
   ],
   note='Прототип для согласования: ссылки ведут на настоящие страницы enterno.io, вход в аккаунт имитируется (имя и почта вымышлены). Инструменты, разделы кабинета и тарифы сняты с сайта 15.12.2026.',
-  i18n=dict(grpAct='Быстрые действия', grpPop='Популярное', grpTools='Инструменты', grpCheck='Проверить сайт', grpCab='Кабинет',
+  i18n=dict(grpAct='Быстрые действия', grpPop='Популярное', grpRecent='Недавние', grpTools='Инструменты', grpCheck='Проверить сайт', grpCab='Кабинет',
    chkHealth='Проверить %s в Health Score', none='По запросу «%s» ничего не нашлось. Откройте <a href="https://enterno.io/tools">все инструменты</a> или <a href="https://enterno.io/help">справку</a>.',
    menuOpen='Открыть меню', menuClose='Закрыть меню', allIn='Все в разделе', allTools='Все инструменты',
    actions=[['Создать аккаунт бесплатно', B + '/register', 'user', '', 'out'], ['Войти', B + '/login', 'log-out', '', 'out'],
@@ -160,6 +171,17 @@ T = {
   incl=['Checks every 5 minutes', '14 days of history', '1 check region', 'Batch check up to 10 addresses', 'Alerts to Telegram and email', '69 tools, no limits'],
   nextShort='“Explorer” for $5/mo: 30 monitors, checks every 3 minutes, 30 days of history',
   statusOk='3 monitors up, no open incidents',
+  st=dict(
+   usage={'free-low': ('3 of 10', 30), 'free-high': ('9 of 10', 90), 'paid-low': ('42 of 150', 28), 'paid-high': ('141 of 150', 94)},
+   aria='Monitors: %s used on the %p plan. Open monitors', left={'free': '1 monitor left', 'paid': '9 monitors left'},
+   plan={'free': 'Scout', 'paid': 'Navigator'}, btnPlan={'free': 'Plan “Scout”', 'paid': 'Plan “Navigator”'}),
+  upShort='Upgrade', upAria='Upgrade plan: you are almost out of monitors',
+  paidKind='paid plan', paidIncl=['Checks every minute', '90 days of history', '12 check regions', 'Batch check up to 50 addresses', 'RUM: visitor Web Vitals', 'Team of up to 5, weekly reports'],
+  payNext='Next payment', payWhen='$19, January 15, 2027', payCard='Renews automatically, card •• 4242',
+  statusInc='shop-romashka.ru has been down for 12 minutes', incSr='open incident',
+  teamH='Workspace', teams=[('Personal', 'Just you'), ('Romashka online store', '5 members'), ('Sever agency', '3 members')],
+  langNames=[('ru', 'Русский'), ('en', 'English')],
+  stateH='Account state', stateL=[('usage', 'Almost out of monitors'), ('inc', 'Open incident'), ('plan', 'Paid plan'), ('teams', 'Several teams')],
   needPlan='from “Navigator”',
   cabGroups=[
    ('Monitoring', [('Monitors', 'Uptime, SSL, DNS, ping', '/monitors', 'activity'), ('Incidents', 'What went down and for how long', '/incidents', 'alert-triangle'),
@@ -179,7 +201,7 @@ T = {
   logout='Sign out',
   cmdLabel='Search the site', cmdPh='Tool, page or website address', cmdNav='select', cmdOpen='open', cmdClose='close',
   langRow='Language',
-  demoH='enterno.io header: concept, version 2', demoLead='Everything the site does in four menus: product, 69 tools with icons and descriptions, resources, and once signed in, a dashboard with a clear plan. Try it: press “/”, open a menu or switch to “Signed in”.',
+  demoH='enterno.io header: concept, version 2', demoLead='Everything the site does in four menus: product, 69 tools with icons and descriptions, resources, and once signed in, a dashboard with a clear plan. Try it: press “/”, open a menu or switch to “Signed in” to get state switches: almost out of monitors, open incident, paid plan, several teams.',
   guest='Guest', member='Signed in',
   cards=[
    ('Tools you can read at a glance', ['Every check has its icon and a one-line description, as in the /tools catalog.', 'Section tabs with icons and check counts; the first one is “Popular”.', 'On phones sections open one at a time, with the same icons and descriptions.']),
@@ -197,7 +219,7 @@ T = {
    'Menus open on click and from the keyboard, Esc closes them; on phones sections open one at a time.',
   ],
   note='Prototype for review: links go to real enterno.io pages, signing in is simulated (name and email are made up). Tools, dashboard sections and plans taken from the live site on 15.12.2026.',
-  i18n=dict(grpAct='Quick actions', grpPop='Popular', grpTools='Tools', grpCheck='Check a site', grpCab='Dashboard',
+  i18n=dict(grpAct='Quick actions', grpPop='Popular', grpRecent='Recent', grpTools='Tools', grpCheck='Check a site', grpCab='Dashboard',
    chkHealth='Check %s with Health Score', none='Nothing found for “%s”. Open <a href="https://enterno.io/en/tools">all tools</a> or the <a href="https://enterno.io/en/help">help center</a>.',
    menuOpen='Open menu', menuClose='Close menu', allIn='All in section', allTools='All tools',
    actions=[['Create a free account', B + '/en/register', 'user', '', 'out'], ['Sign in', B + '/en/login', 'log-out', '', 'out'],
@@ -259,16 +281,39 @@ def build(lang):
     langsw = (f'<div class="lang" role="group" aria-label="{s["langLabel"]}">'
               f'<a href="index.html" hreflang="ru" lang="ru" aria-current="{str(lang=="ru").lower()}">RU</a>'
               f'<a href="en.html" hreflang="en" lang="en" aria-current="{str(lang=="en").lower()}">EN</a></div>')
+    cur = dict(s['langNames'])[lang]
+    lang_opts = ''.join(
+        f'<li><a href="{"index.html" if c == "ru" else "en.html"}" hreflang="{c}" lang="{c}" aria-current="{str(c == lang).lower()}">'
+        f'<span>{n}</span>{ico("check", "ico ico--sm") if c == lang else ""}</a></li>' for c, n in s['langNames'])
+    langdd = (f'<div class="lsel"><button type="button" class="lsel__btn" data-panel aria-expanded="false" aria-controls="p-lang">'
+              f'{ico("globe", "ico ico--sm")}<span aria-hidden="true">{lang.upper()}</span><span class="sr-only">{s["langLabel"]}: {cur}</span>{ico("chev", "ico ico--sm chev")}</button>'
+              f'<div class="panel panel--lang" id="p-lang" hidden><ul>{lang_opts}</ul></div></div>')
     cards = ''.join(f'<section class="card"><h2>{h}</h2><ul>' + ''.join(f'<li>{x}</li>' for x in li) + '</ul></section>' for h, li in s['cards'])
     trends = ''.join(f'<li>{x}</li>' for x in s['trends'])
     mn, mv, mp = s['limits'][0]
+    use = (f'<div class="plan-use"><span>{mn}</span><b data-st-used>{mv}</b>{usage_bar(mp, f"{mn}: {mv}")}'
+           f'<small class="plan-use__left high-only" data-st-left></small></div>')
     incl = ''.join(f'<li>{ico("check", "ico ico--sm")}{x}</li>' for x in s['incl'])
-    plan_card = (f'<div class="plan-card">'
+    pincl = ''.join(f'<li>{ico("check", "ico ico--sm")}{x}</li>' for x in s['paidIncl'])
+    plan_card = (f'<div class="plan-card plan-free">'
                  f'<p class="plan-card__name"><span class="sr-only">{s["planCardH"]}: </span>{s["planName"]} <span class="pill">{s["planKind"]}</span></p>'
-                 f'<div class="plan-use"><span>{mn}</span><b>{mv}</b>{usage_bar(mp, f"{mn}: {mv}")}</div>'
-                 f'<p class="sr-only">{s["inclH"]}</p><ul class="incl">{incl}</ul>'
+                 f'{use}<p class="sr-only">{s["inclH"]}</p><ul class="incl">{incl}</ul>'
                  f'<a class="btn btn--up btn--block" href="{url(lang, "/upgrade")}">{ico("zap", "ico ico--sm")}{s["upgrade"]}</a>'
-                 f'<p class="plan-card__next">{s["nextShort"]}. <a href="{url(lang, "/pricing")}">{s["cmpPlans"]}</a></p></div>')
+                 f'<p class="plan-card__next">{s["nextShort"]}. <a href="{url(lang, "/pricing")}">{s["cmpPlans"]}</a></p></div>'
+                 f'<div class="plan-card plan-paid">'
+                 f'<p class="plan-card__name"><span class="sr-only">{s["planCardH"]}: </span>{s["st"]["plan"]["paid"]} <span class="pill pill--paid">{s["paidKind"]}</span></p>'
+                 f'{use}<p class="sr-only">{s["inclH"]}</p><ul class="incl">{pincl}</ul>'
+                 f'<div class="pay"><span>{s["payNext"]}</span><b>{s["payWhen"]}</b><small>{s["payCard"]}</small></div>'
+                 f'<div class="plan-card__act"><a class="btn btn--up high-only" href="{url(lang, "/upgrade")}">{ico("zap", "ico ico--sm")}{s["upgrade"]}</a>'
+                 f'<a class="btn btn--soft" href="{url(lang, "/upgrade")}">{ico("credit-card", "ico ico--sm")}{s["managePlan"]}</a></div></div>')
+
+    def team_sw(sid):
+        opts = ''.join(f'<li><button type="button" data-team="{k}" aria-current="{str(k == 0).lower()}"><span class="avatar avatar--sq" aria-hidden="true">{n[0]}</span>'
+                       f'<span><b>{n}</b><small>{d}</small></span>{ico("check", "ico ico--sm team__ok")}</button></li>' for k, (n, d) in enumerate(s['teams']))
+        n0, d0 = s['teams'][0]
+        return (f'<div class="team teams-only"><button type="button" class="team__btn" aria-expanded="false" aria-controls="{sid}">'
+                f'<span class="avatar avatar--sq" aria-hidden="true" data-team-ini>{n0[0]}</span><span><small>{s["teamH"]}</small><b data-team-name>{n0}</b></span>{ico("chev", "ico ico--sm chev")}</button>'
+                f'<ul class="team__list" id="{sid}" hidden>{opts}</ul></div>')
     profile = (f'<div class="who"><span class="avatar avatar--lg" aria-hidden="true">{s["uName"][0]}</span>'
                f'<span><b>{s["uName"]}</b><small>{s["uMail"]}</small></span></div>')
     cab_cols = ''.join(col(lang, g, rows, s['cab'], s, member=True) for g, rows in s['cabGroups'])
@@ -291,7 +336,7 @@ def build(lang):
 <link rel="icon" href="logo.svg">
 <link rel="stylesheet" href="header.css">
 </head>
-<body data-auth="out">
+<body data-auth="out" data-usage="low" data-inc="0" data-plan="free" data-teams="1">
 {sprite}
 <a class="skip" href="#main">{s["skip"]}</a>
 <header class="hdr">
@@ -305,16 +350,17 @@ def build(lang):
     </nav>
     <div class="act">
       <button type="button" class="search-trigger" data-cmd-open aria-label="{s["search"]} (Ctrl K)">{ico("search")}<span>{s["search"]}</span><kbd>/</kbd></button>
-      {langsw}
+      {langdd}
       <a class="btn btn--ghost guest" href="{url(lang, "/login")}">{s["login"]}</a>
       <a class="btn btn--primary guest" href="{url(lang, "/register")}">{s["signup"]}</a>
       <a class="usage member" href="{url(lang, "/monitors")}" aria-label="{s["usageAria"]}">
-        <span class="usage__top"><span class="usage__l">{s["usage"]}</span><b>{mon_used}</b></span>{usage_bar(30, "")}
+        <span class="usage__top"><span class="usage__l">{s["usage"]}</span><b data-st-used>{mon_used}</b></span>{usage_bar(30, "")}
       </a>
+      <a class="btn btn--up btn--sm up-cta member" href="{url(lang, "/upgrade")}" aria-label="{s["upAria"]}">{ico("zap", "ico ico--sm")}{s["upShort"]}</a>
       <button type="button" class="acct__btn member" data-panel aria-expanded="false" aria-controls="p-acct">
-        <span class="avatar" aria-hidden="true">{s["uName"][0]}</span>
-        <span class="acct__txt"><b>{s["uName"]}</b><small>{s["btnPlan"]}</small></span>{ico("chev", "ico ico--sm chev")}
-        <span class="sr-only">— {s["acctLabel"]}</span>
+        <span class="avatar" aria-hidden="true">{s["uName"][0]}<span class="inc-dot"></span></span>
+        <span class="acct__txt"><b>{s["uName"]}</b><small data-st-plan-btn>{s["btnPlan"]}</small></span>{ico("chev", "ico ico--sm chev")}
+        <span class="sr-only">— {s["acctLabel"]}<span class="inc-only">, {s["incSr"]}</span></span>
       </button>
       <button type="button" class="icon-btn only-m" data-cmd-open aria-label="{s["search"]}">{ico("search")}</button>
       <button type="button" class="icon-btn only-m" id="burger" aria-expanded="false" aria-controls="drawer" aria-label="{s["i18n"]["menuOpen"]}"><svg class="ico" aria-hidden="true"><use href="#i-menu"></use></svg></button>
@@ -342,12 +388,12 @@ def build(lang):
   </div>
   <div class="panel panel--acct member" id="p-acct" hidden>
     <div class="panel__in">
-      <div class="acct-side">{profile}{plan_card}</div>
+      <div class="acct-side">{profile}{team_sw("team-p")}{plan_card}</div>
       <div class="acct-main">
         <div class="acct-main__head"><a class="cab-link" href="{url(lang, "/dashboard")}" data-idx="{s["cab"]}" data-icon="layout-dashboard" data-member="1">{ico("layout-dashboard")}{s["cabOpen"]}</a>
           <a class="btn btn--primary" href="{url(lang, "/monitors")}">{ico("plus", "ico ico--sm")}{s["addMon"]}</a></div>
         <div class="acct-cols">{cab_cols}</div>
-        <div class="acct-main__foot"><a class="status-line" href="{url(lang, "/incidents")}"><span class="dot" aria-hidden="true"></span>{s["statusOk"]}</a>
+        <div class="acct-main__foot"><a class="status-line" href="{url(lang, "/incidents")}"><span class="dot" aria-hidden="true"></span><span class="ok-only">{s["statusOk"]}</span><span class="inc-only">{s["statusInc"]}</span></a>
           <a class="btn btn--out" href="{url(lang, "/logout")}">{ico("log-out", "ico ico--sm")}{s["logout"]}</a></div>
       </div>
     </div>
@@ -360,8 +406,9 @@ def build(lang):
     <a class="btn btn--ghost btn--block" href="{url(lang, "/login")}">{s["login"]}</a>
   </div>
   <div class="d-acct member">
-    {profile}
-    <a class="d-usage" href="{url(lang, "/monitors")}" aria-label="{s["usageAria"]}"><span><span class="usage__l">{s["planName"]} · {s["planKind"]}</span><b>{s["usage"]} {mon_used}</b></span>{usage_bar(30, "")}</a>
+    {profile}{team_sw("team-d")}
+    <a class="status-line" href="{url(lang, "/incidents")}"><span class="dot" aria-hidden="true"></span><span class="ok-only">{s["statusOk"]}</span><span class="inc-only">{s["statusInc"]}</span></a>
+    <a class="d-usage" href="{url(lang, "/monitors")}" aria-label="{s["usageAria"]}"><span><span class="usage__l" data-st-plan-btn>{s["btnPlan"]}</span><b>{s["usage"]} <span data-st-used>{mon_used}</span></b></span>{usage_bar(30, "")}</a>
     <a class="btn btn--primary btn--block" href="{url(lang, "/monitors")}">{ico("plus", "ico ico--sm")}{s["addMon"]}</a>
   </div>
   <button type="button" class="d-search" data-cmd-open>{ico("search")}{s["search"]}</button>
@@ -389,11 +436,14 @@ def build(lang):
     <button type="button" class="chip" data-set-auth="out" aria-pressed="true">{ico("user")}{s["guest"]}</button>
     <button type="button" class="chip" data-set-auth="in" aria-pressed="false">{ico("layout-dashboard")}{s["member"]}</button>
   </div>
+  <div class="demo-ctl demo-ctl--st member" role="group" aria-label="{s["stateH"]}">
+    {''.join(f'<button type="button" class="chip chip--sm" data-st="{k}" aria-pressed="false">{n}</button>' for k, n in s['stateL'])}
+  </div>
   <div class="grid">{cards}</div>
   <section class="trends"><h2>{s["trendsH"]}</h2><ul>{trends}</ul></section>
   <p class="note">{s["note"]}</p>
 </main>
-<script>window.ENT_I18N = {{ "{lang}": {json.dumps(s["i18n"], ensure_ascii=False)} }};</script>
+<script>window.ENT_I18N = {{ "{lang}": {json.dumps({**s["i18n"], "st": s["st"]}, ensure_ascii=False)} }};</script>
 <script src="tools-data.js"></script>
 <script src="header.js"></script>
 </body>
