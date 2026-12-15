@@ -1,161 +1,279 @@
 #!/usr/bin/env python3
-"""Собирает index.html (RU) и en.html из одной разметки. Запуск: python3 build.py"""
+"""Собирает index.html (RU) и en.html из одной разметки. Запуск: python3 build.py
+
+Иконки — из спрайта enterno.io (те же символы Lucide, что на сайте) плюс несколько недостающих.
+Разделы кабинета — по templates/dashboard-hub.php, тарифы и лимиты — по enterno.io/pricing (15.12.2026).
+"""
 import json, pathlib
 
 D = pathlib.Path(__file__).parent
 B = 'https://enterno.io'
-
-ICONS = {
- 'chev': '<path d="m6 9 6 6 6-6"/>', 'search': '<circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/>',
- 'menu': '<path d="M4 6h16M4 12h16M4 18h16"/>', 'x': '<path d="M18 6 6 18M6 6l12 12"/>',
- 'activity': '<path d="M22 12h-4l-3 8L9 4l-3 8H2"/>', 'clock': '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
- 'sparkles': '<path d="M12 3l1.8 4.7L18.5 9.5 13.8 11.3 12 16l-1.8-4.7L5.5 9.5l4.7-1.8z"/><path d="M19 15l.7 1.8 1.8.7-1.8.7L19 20l-.7-1.8-1.8-.7 1.8-.7z"/>',
- 'plug': '<path d="M9 2v6M15 2v6M6 8h12v3a6 6 0 0 1-12 0zM12 17v5"/>', 'code': '<path d="m16 18 6-6-6-6M8 6l-6 6 6 6"/>',
- 'cpu': '<rect x="5" y="5" width="14" height="14" rx="2"/><path d="M9 9h6v6H9zM9 1v4M15 1v4M9 19v4M15 19v4M1 9h4M1 15h4M19 9h4M19 15h4"/>',
- 'badge': '<path d="M12 2l3 3h4v4l3 3-3 3v4h-4l-3 3-3-3H5v-4l-3-3 3-3V5h4z"/><path d="m9 12 2 2 4-4"/>',
- 'book': '<path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V3H6.5A2.5 2.5 0 0 0 4 5.5z"/><path d="M4 19.5V21h16"/>',
- 'file': '<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/>',
- 'alert': '<path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0zM12 9v4M12 17h.01"/>',
- 'help': '<circle cx="12" cy="12" r="9"/><path d="M9.1 9a3 3 0 0 1 5.8 1c0 2-3 3-3 3M12 17h.01"/>',
- 'compass': '<circle cx="12" cy="12" r="9"/><path d="m16 8-2 6-6 2 2-6z"/>', 'chart': '<path d="M3 3v18h18M7 15l4-4 3 3 5-6"/>',
+SPRITE = json.loads((D / 'icons.json').read_text(encoding='utf-8'))
+EXTRA = {
+ 'chev': '<path d="m6 9 6 6 6-6"/>', 'menu': '<path d="M4 6h16M4 12h16M4 18h16"/>',
+ 'plus': '<path d="M5 12h14M12 5v14"/>', 'arrow-right': '<path d="M5 12h14M13 5l7 7-7 7"/>',
+ 'radar': '<path d="M19.07 4.93A10 10 0 0 0 6.99 3.34"/><path d="M2.29 9.62A10 10 0 1 0 21.31 8.35"/><path d="M16.24 7.76A6 6 0 1 0 8.23 16.67"/><path d="M17.99 11.66A6 6 0 0 1 15.77 16.67"/><circle cx="12" cy="12" r="2"/><path d="m13.41 10.59 5.66-5.66"/>',
+ 'compass': '<circle cx="12" cy="12" r="9"/><path d="m16 8-2 6-6 2 2-6z"/>',
  'scale': '<path d="M12 3v18M5 7h14M5 7l-3 7a4 4 0 0 0 6 0zM19 7l-3 7a4 4 0 0 0 6 0z"/>',
- 'history': '<path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5M12 7v5l4 2"/>', 'mail': '<rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 6-10 7L2 6"/>',
- 'tool': '<path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 0 0 5.4-5.4l-2.5 2.5-2.4-.6-.6-2.4z"/>',
- 'play': '<path d="m6 4 14 8-14 8z"/>', 'layout': '<rect x="3" y="3" width="7" height="9" rx="1"/><rect x="14" y="3" width="7" height="5" rx="1"/><rect x="14" y="12" width="7" height="9" rx="1"/><rect x="3" y="16" width="7" height="5" rx="1"/>',
- 'settings': '<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/>',
- 'logout': '<path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/>', 'shield': '<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>',
- 'user': '<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>', 'globe': '<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/>',
+ 'history': '<path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5M12 7v5l4 2"/>',
 }
 
 T = {
  'ru': dict(
-  lang='ru', other='en', home='/', title='enterno.io — концепт шапки сайта', skip='Перейти к содержимому',
+  lang='ru', title='enterno.io — концепт шапки сайта, версия 2', skip='Перейти к содержимому',
   product='Продукт', tools='Инструменты', res='Ресурсы', pricing='Тарифы',
   search='Поиск по сайту', login='Войти', signup='Начать бесплатно', menu='Меню',
   navLabel='Основное меню', langLabel='Язык сайта',
-  prodMon='Мониторинг', prodDev='Для разработчиков',
-  products=[
-   ('Мониторинг сайтов', 'Доступность, SSL, домен и время ответа', '/monitoring', 'activity'),
-   ('Cron и фоновые задачи', 'Heartbeat: узнайте, если задача не отработала', '/heartbeat', 'clock'),
-   ('AI-видимость', 'Как сайт видят AI-ассистенты', '/ai-visibility', 'sparkles'),
-   ('Значок «Проверено»', 'Покажите посетителям, что сайт под наблюдением', '/verified', 'badge'),
+  prod=[
+   ('Следить за сайтом', [
+    ('Мониторинг сайтов', 'HTTP, SSL, ping и DNS 24/7, оповещения за секунды', '/monitoring', 'activity'),
+    ('Cron и фоновые задачи', 'Сигнал, если задача не отработала вовремя', '/heartbeat', 'heart-pulse'),
+    ('Статус-страницы', 'Публичная страница доступности для клиентов', '/pricing#status-pages', 'monitor-check'),
+    ('Производительность', 'Графики времени отклика ваших мониторов', '/performance', 'trending-up'),
+   ]),
+   ('Расти в поиске', [
+    ('AI-видимость', 'Рекомендует ли ChatGPT, Perplexity и YandexGPT ваш бизнес', '/ai-visibility', 'sparkles'),
+    ('Контроль SEO-регрессий', 'Узнайте, если релиз сломал страницы с трафиком', '/seo-guard', 'search'),
+    ('Радар конкурентов', 'Изменения цен и лендингов конкурентов в тот же день', '/radar', 'radar'),
+    ('Проверено Enterno', 'Домены, которые проходят все обязательные проверки', '/verified', 'shield-check'),
+   ]),
+   ('Разработчикам', [
+    ('API', 'Все проверки и мониторы через REST', '/api-docs', 'braces'),
+    ('MCP-сервер', 'Проверки прямо из AI-ассистента', '/mcp-server', 'cpu'),
+    ('Интеграции и оповещения', 'Telegram, Slack, Discord, почта, вебхуки', '/integrations', 'plug'),
+    ('Массовая проверка', 'До 20 сайтов за раз, экспорт в CSV и JSON', '/batch', 'list'),
+    ('IP-адреса мониторинга', 'Для белого списка файрвола', '/monitoring-ips', 'shield'),
+   ]),
   ],
-  devs=[
-   ('Интеграции и оповещения', 'Telegram, почта, вебхуки', '/integrations', 'plug'),
-   ('API', 'Все проверки и мониторы через REST', '/api-docs', 'code'),
-   ('MCP-сервер', 'Проверки прямо из Claude Desktop', '/mcp-server', 'cpu'),
-   ('IP-адреса мониторинга', 'Для белого списка файрвола', '/monitoring-ips', 'shield'),
-  ],
-  cardH='Разведчик — бесплатно навсегда', cardP='10 мониторов, проверка раз в 5 минут, оповещения в Telegram и на почту.',
+  cardH='Бесплатный тариф «Разведчик»', cardL=['10 мониторов', 'Проверка раз в 5 минут', 'Оповещения в Telegram и на почту', '69 инструментов без ограничений'],
   cardBtn='Начать бесплатно', cardNote='Карта не нужна',
-  toolsFoot='Ищете что-то конкретное? Нажмите <kbd>/</kbd> или <kbd>Ctrl</kbd> <kbd>K</kbd>', toolsAll='Все инструменты',
-  resLearn='Изучить', resHelp='Помощь', resNews='Новости',
-  learn=[('Статьи', 'Разборы и практические советы', '/articles', 'book'), ('How-to гайды', 'Пошаговые инструкции', '/how-to', 'compass'),
-         ('Глоссарий', 'Термины простым языком', '/glossary', 'file'), ('Исследования', 'Данные по тысячам сайтов', '/research', 'chart')],
-  help_=[('Справка', 'Ответы на частые вопросы', '/help', 'help'), ('Документация API', 'Методы, примеры, лимиты', '/api-docs', 'code'),
-         ('Контакты', 'Напишите нам', '/contact', 'mail')],
-  news=[('Сбои сервисов', 'Что сейчас не работает в интернете', '/outages', 'alert'), ('Что нового', 'История обновлений', '/changelog', 'history'),
-        ('Сравнения', 'enterno.io и другие сервисы', '/compare', 'scale')],
-  resRef='Справочники',
-  refs=[('HTTP-заголовки', 'Что значит каждый заголовок', '/headers', 'file'), ('HTTP-коды', 'Все коды ответа сервера', '/status-codes', 'file'),
-        ('SSL-ошибки', 'Причины и как исправить', '/ssl-errors', 'shield'), ('TCP/UDP-порты', 'Какой сервис на каком порту', '/ports', 'globe')],
-  acctDash='Дашборд', acctMon='Мониторы', acctSet='Настройки', acctOut='Выйти', acctLabel='Меню аккаунта',
-  acctName='Анна', acctPlan='Разведчик', meter='3/10', meterTitle='Мониторы: 3 из 10',
-  dHello='Анна', dPlan='Разведчик · 3 из 10 мониторов',
+  popular='Популярное', toolsAllIn='Все в разделе', toolsFoot='Ищете конкретную проверку? Нажмите <kbd>/</kbd> или <kbd>Ctrl</kbd> <kbd>K</kbd>', toolsAll='Все инструменты',
+  res_=[
+   ('Изучить', [('Статьи', 'Разборы и практические советы', '/articles', 'book-open'), ('How-to гайды', 'Пошаговые инструкции', '/how-to', 'compass'),
+                ('Глоссарий', 'Термины простым языком', '/glossary', 'file-text'), ('Исследования', 'Данные по тысячам сайтов', '/research', 'bar-chart-2')]),
+   ('Справочники', [('HTTP-заголовки', 'Что значит каждый заголовок', '/headers', 'file-code'), ('HTTP-коды', 'Все коды ответа сервера', '/status-codes', 'list'),
+                    ('SSL-ошибки', 'Причины и как исправить', '/ssl-errors', 'shield-x'), ('TCP/UDP-порты', 'Какой сервис на каком порту', '/ports', 'signal')]),
+   ('Помощь и новости', [('Справка', 'Ответы на частые вопросы', '/help', 'circle-help'), ('Что нового', 'История обновлений', '/changelog', 'history'),
+                         ('Сбои сервисов', 'Что сейчас не работает в интернете', '/outages', 'alert-triangle'), ('Сравнения', 'enterno.io и другие сервисы', '/compare', 'scale')]),
+   ('Компания', [('О Enterno.io', 'Кто мы и что делаем', '/about', 'building-2'), ('Партнерская программа', '30% с оплат клиентов 12 месяцев', '/partners', 'rocket'),
+                 ('Реферальная программа', '+30 дней Pro за каждого друга', '/referral', 'gift'), ('Контакты', 'Напишите нам', '/contact', 'mail')]),
+  ],
+  # вошедший пользователь (данные демо)
+  uName='Анна', uMail='anna@example.ru', planName='Разведчик', planKind='бесплатный тариф',
+  btnPlan='Тариф «Разведчик»', acctLabel='Кабинет и тариф',
+  usage='Мониторы', usageOf='из', usageAria='Мониторы: занято 3 из 10 по тарифу «Разведчик». Открыть мониторы',
+  cab='Кабинет', cabOpen='Открыть кабинет', addMon='Добавить монитор',
+  planCardH='Ваш тариф', limits=[('Мониторы', '3 из 10', 30), ('Интервал проверки', 'раз в 5 минут', None), ('История', '14 дней', None), ('Регионы проверки', '1', None)],
+  nextH='Следующий тариф — «Следопыт», 299 ₽/мес', nextL='30 мониторов, проверка раз в 3 минуты, история 30 дней, UDP-мониторы.',
+  cmpPlans='Сравнить тарифы', managePlan='Тариф и оплата',
+  needPlan='с тарифа «Штурман»',
+  cabGroups=[
+   ('Наблюдение', [('Мониторы', 'Доступность, SSL, DNS, ping', '/monitors', 'activity'), ('Инциденты', 'Что падало и сколько длилось', '/incidents', 'alert-triangle'),
+                   ('Cron-задачи', 'Сигнал, если задача молчит', '/heartbeat', 'heart-pulse'), ('Синтетические проверки', 'Запросы и сценарии в браузере по расписанию', '/synthetics', 'list-checks'),
+                   ('Реестр активов', 'Домены и сертификаты, сроки истечения', '/registry', 'calendar'), ('Производительность', 'Время отклика мониторов', '/performance', 'trending-up')]),
+   ('Данные', [('Мои домены', 'Все домены под наблюдением', '/domains', 'globe'), ('История проверок', 'Ваши запуски инструментов', '/history', 'clock'),
+               ('AI-видимость', 'Проекты и упущенные запросы', '/ai-visibility/projects', 'sparkles'), ('Контроль SEO-регрессий', 'Страницы, которые сломал релиз', '/seo-guard', 'search'),
+               ('Радар конкурентов', 'Изменения цен и лендингов', '/radar', 'radar'), ('RUM', 'Web Vitals реальных посетителей', '/rum', 'gauge', 'pro'),
+               ('SLA-отчеты', 'Доступность за прошлый месяц', '/sla-report', 'file-text')]),
+   ('Подключения', [('Статус-страница', 'Публичная страница для клиентов', '/status-settings', 'monitor-check'), ('Интеграции', 'Telegram, Slack, Discord, почта', '/integrations', 'puzzle'),
+                    ('API-ключи', 'Доступ к REST API', '/integrations', 'braces'), ('Вебхуки и логи', 'Журнал отправленных оповещений', '/monitor-logs', 'send'),
+                    ('IP-адреса мониторинга', 'Для белого списка файрвола', '/monitoring-ips', 'shield')]),
+   ('Аккаунт', [('Профиль и настройки', 'Имя, почта, пароль, уведомления', '/settings', 'settings'), ('Команда', 'Пригласите коллег', '/team', 'users'),
+                ('Тариф и оплата', 'Сменить тариф, счета', '/upgrade', 'credit-card'), ('Рефералы', '+30 дней Pro за каждого друга', '/referral', 'gift'),
+                ('Сеансы', 'Где выполнен вход', '/sessions', 'key-round')]),
+  ],
+  logout='Выйти',
   cmdLabel='Поиск по сайту', cmdPh='Инструмент, страница или адрес сайта', cmdNav='выбрать', cmdOpen='открыть', cmdClose='закрыть',
   langRow='Язык',
-  demoH='Шапка enterno.io: концепт', demoLead='Весь сайт в трех меню, поиск по страницам и инструментам, вход и регистрация на виду. Попробуйте: нажмите «/» или откройте меню.',
+  demoH='Шапка enterno.io: концепт, версия 2', demoLead='Весь функционал сайта в четырех меню: продукт, 69 инструментов с иконками и описаниями, ресурсы, а после входа — кабинет с понятным тарифом. Попробуйте: нажмите «/», откройте меню или переключитесь на «Вошел в аккаунт».',
   guest='Гость', member='Вошел в аккаунт',
   cards=[
-   ('Весь сайт, а не только инструменты', ['«Продукт» — мониторинг и платные возможности: раньше их не было в шапке.', '«Инструменты» — 77 проверок по категориям, без обрезанных описаний и прокрутки внутри меню.', '«Ресурсы» — статьи, справка, документация, сбои сервисов, история обновлений.']),
-   ('Поиск находит всё', ['Поле поиска видно сразу, открывается по «/» и Ctrl K.', 'Ищет инструменты, страницы и разделы, понимает «е» и «ё».', 'Если ввести адрес сайта — сразу предложит проверить его.']),
-   ('Вход и регистрация на виду', ['Рядом две кнопки: «Войти» и «Начать бесплатно».', 'На телефоне обе кнопки — первыми в меню, а не внизу списка.', 'После входа — аватар, тариф, счетчик мониторов и меню аккаунта.']),
-   ('Язык — понятный переключатель', ['RU и EN рядом, текущий язык выделен.', 'Переключение ведет на ту же страницу на другом языке.', 'На телефоне — отдельной строкой внизу меню.']),
+   ('Инструменты читаются с первого взгляда', ['У каждой проверки своя иконка и описание в одну строку, как в каталоге /tools.', 'Вкладки разделов с иконками и числом проверок, первая — «Популярное».', 'В телефоне разделы раскрываются по одному, внутри — те же иконки и описания.']),
+   ('Тариф и лимит понятны без догадок', ['Вместо «3/10» — «Мониторы 3 из 10» с полосой заполнения.', 'На кнопке кабинета написано «Тариф „Разведчик“».', 'В кабинете — лимиты тарифа, что даст следующий тариф и сколько он стоит.']),
+   ('Кабинет целиком, а не шесть ссылок', ['Меню аккаунта показывает все разделы кабинета: наблюдение, данные, подключения, аккаунт.', 'Разделы, которых нет в текущем тарифе, помечены, с какого тарифа они доступны.', 'Кнопка «Добавить монитор» — главное действие — всегда сверху.']),
+   ('Весь продукт в одном меню', ['Мониторинг, cron, статус-страницы, AI-видимость, SEO-регрессии, радар конкурентов.', 'API, MCP-сервер, интеграции, массовая проверка — отдельной колонкой для разработчиков.', 'В «Ресурсах» добавлены партнерская и реферальная программы.']),
   ],
-  note='Прототип для согласования: ссылки ведут на настоящие страницы enterno.io, вход в аккаунт имитируется. Данные инструментов сняты с сайта 15.12.2026.',
-  i18n=dict(grpAct='Быстрые действия', grpPop='Популярное', grpTools='Инструменты', grpCheck='Проверить сайт',
+  trendsH='Что взято из мировой практики',
+  trends=[
+   'Немного пунктов верхнего уровня: три меню и «Тарифы» отдельной ссылкой.',
+   'Большие панели вместо вложенных выпадающих списков, с иконками и пояснениями под каждым пунктом.',
+   'Одна главная кнопка в шапке: для гостя «Начать бесплатно», для вошедшего «Добавить монитор» в кабинете.',
+   'Расход лимита виден там, где человек работает: в шапке и в меню аккаунта, с действием рядом.',
+   'Поиск по всему сайту с клавиатуры: «/» и Ctrl K, как в сервисах для разработчиков.',
+   'Меню открывается по клику и с клавиатуры, Esc закрывает, на телефоне — разделы по одному.',
+  ],
+  note='Прототип для согласования: ссылки ведут на настоящие страницы enterno.io, вход в аккаунт имитируется (имя и почта вымышлены). Инструменты, разделы кабинета и тарифы сняты с сайта 15.12.2026.',
+  i18n=dict(grpAct='Быстрые действия', grpPop='Популярное', grpTools='Инструменты', grpCheck='Проверить сайт', grpCab='Кабинет',
    chkHealth='Проверить %s в Health Score', none='По запросу «%s» ничего не нашлось. Откройте <a href="https://enterno.io/tools">все инструменты</a> или <a href="https://enterno.io/help">справку</a>.',
-   menuOpen='Открыть меню', menuClose='Закрыть меню',
-   actions=[['Создать аккаунт бесплатно', B + '/register', 'user', ''], ['Войти', B + '/login', 'user', ''], ['Тарифы', B + '/pricing', 'file', '']],
-   popular=['SSL', 'DNS', 'Health Score', 'PageSpeed', 'WHOIS', 'Ping']),
+   menuOpen='Открыть меню', menuClose='Закрыть меню', allIn='Все в разделе', allTools='Все инструменты',
+   actions=[['Создать аккаунт бесплатно', B + '/register', 'user', '', 'out'], ['Войти', B + '/login', 'log-out', '', 'out'],
+            ['Добавить монитор', B + '/monitors', 'plus', '', 'in'], ['Тарифы', B + '/pricing', 'credit-card', '', '']],
+   popular=['/health', '/ssl', '/dns', '/speed', '/whois', '/ping']),
  ),
  'en': dict(
-  lang='en', other='ru', home='/en/', title='enterno.io — header concept', skip='Skip to content',
+  lang='en', title='enterno.io — header concept, version 2', skip='Skip to content',
   product='Product', tools='Tools', res='Resources', pricing='Pricing',
   search='Search the site', login='Sign in', signup='Start free', menu='Menu',
   navLabel='Main menu', langLabel='Site language',
-  prodMon='Monitoring', prodDev='For developers',
-  products=[
-   ('Website monitoring', 'Uptime, SSL, domain and response time', '/monitoring', 'activity'),
-   ('Cron & background jobs', 'Heartbeat: know when a job did not run', '/heartbeat', 'clock'),
-   ('AI visibility', 'How AI assistants see your site', '/ai-visibility', 'sparkles'),
-   ('“Verified” badge', 'Show visitors the site is monitored', '/verified', 'badge'),
+  prod=[
+   ('Watch your site', [
+    ('Website monitoring', 'HTTP, SSL, ping and DNS 24/7, alerts in seconds', '/monitoring', 'activity'),
+    ('Cron & background jobs', 'Get told when a job does not run on time', '/heartbeat', 'heart-pulse'),
+    ('Status pages', 'A public uptime page for your customers', '/pricing#status-pages', 'monitor-check'),
+    ('Performance', 'Response time graphs for your monitors', '/performance', 'trending-up'),
+   ]),
+   ('Grow in search', [
+    ('AI visibility', 'Do ChatGPT, Perplexity and YandexGPT recommend you', '/ai-visibility', 'sparkles'),
+    ('SEO & Release Guard', 'Know when a release breaks pages that earn traffic', '/seo-guard', 'search'),
+    ('Competitor Radar', 'Competitor pricing and landing changes the same day', '/radar', 'radar'),
+    ('Verified by Enterno', 'Domains passing every required check', '/verified', 'shield-check'),
+   ]),
+   ('For developers', [
+    ('API', 'Every check and monitor over REST', '/api-docs', 'braces'),
+    ('MCP server', 'Run checks from your AI assistant', '/mcp-server', 'cpu'),
+    ('Integrations & alerts', 'Telegram, Slack, Discord, email, webhooks', '/integrations', 'plug'),
+    ('Batch check', 'Up to 20 sites at once, CSV and JSON export', '/batch', 'list'),
+    ('Monitoring IP addresses', 'For your firewall allowlist', '/monitoring-ips', 'shield'),
+   ]),
   ],
-  devs=[
-   ('Integrations & alerts', 'Telegram, email, webhooks', '/integrations', 'plug'),
-   ('API', 'Every check and monitor over REST', '/api-docs', 'code'),
-   ('MCP server', 'Run checks from Claude Desktop', '/mcp-server', 'cpu'),
-   ('Monitoring IP addresses', 'For your firewall allowlist', '/monitoring-ips', 'shield'),
-  ],
-  cardH='Scout — free forever', cardP='10 monitors, checks every 5 minutes, alerts to Telegram and email.',
+  cardH='Free plan “Scout”', cardL=['10 monitors', 'Checks every 5 minutes', 'Alerts to Telegram and email', '69 tools, no limits'],
   cardBtn='Start free', cardNote='No card required',
-  toolsFoot='Looking for something specific? Press <kbd>/</kbd> or <kbd>Ctrl</kbd> <kbd>K</kbd>', toolsAll='All tools',
-  resLearn='Learn', resHelp='Help', resNews='News',
-  learn=[('Articles', 'Deep dives and practical tips', '/articles', 'book'), ('How-to guides', 'Step-by-step instructions', '/how-to', 'compass'),
-         ('Glossary', 'Terms in plain words', '/glossary', 'file'), ('Research', 'Data from thousands of sites', '/research', 'chart')],
-  help_=[('Help center', 'Answers to common questions', '/help', 'help'), ('API docs', 'Methods, examples, limits', '/api-docs', 'code'),
-         ('Contact', 'Write to us', '/contact', 'mail')],
-  news=[('Outages', 'What is down on the internet right now', '/outages', 'alert'), ('What’s new', 'Release history', '/changelog', 'history'),
-        ('Comparisons', 'enterno.io vs other services', '/compare', 'scale')],
-  resRef='References',
-  refs=[('HTTP headers', 'What every header means', '/headers', 'file'), ('HTTP status codes', 'Every server response code', '/status-codes', 'file'),
-        ('SSL errors', 'Causes and fixes', '/ssl-errors', 'shield'), ('TCP/UDP ports', 'Which service runs on which port', '/ports', 'globe')],
-  acctDash='Dashboard', acctMon='Monitors', acctSet='Settings', acctOut='Sign out', acctLabel='Account menu',
-  acctName='Anna', acctPlan='Scout', meter='3/10', meterTitle='Monitors: 3 of 10',
-  dHello='Anna', dPlan='Scout · 3 of 10 monitors',
+  popular='Popular', toolsAllIn='All in section', toolsFoot='Looking for a specific check? Press <kbd>/</kbd> or <kbd>Ctrl</kbd> <kbd>K</kbd>', toolsAll='All tools',
+  res_=[
+   ('Learn', [('Articles', 'Deep dives and practical tips', '/articles', 'book-open'), ('How-to guides', 'Step-by-step instructions', '/how-to', 'compass'),
+              ('Glossary', 'Terms in plain words', '/glossary', 'file-text'), ('Research', 'Data from thousands of sites', '/research', 'bar-chart-2')]),
+   ('References', [('HTTP headers', 'What every header means', '/headers', 'file-code'), ('HTTP status codes', 'Every server response code', '/status-codes', 'list'),
+                   ('SSL errors', 'Causes and fixes', '/ssl-errors', 'shield-x'), ('TCP/UDP ports', 'Which service runs on which port', '/ports', 'signal')]),
+   ('Help & news', [('Help center', 'Answers to common questions', '/help', 'circle-help'), ('What’s new', 'Release history', '/changelog', 'history'),
+                    ('Outages', 'What is down on the internet right now', '/outages', 'alert-triangle'), ('Comparisons', 'enterno.io vs other services', '/compare', 'scale')]),
+   ('Company', [('About Enterno.io', 'Who we are and what we do', '/about', 'building-2'), ('Partner program', '30% of client payments for 12 months', '/partners', 'rocket'),
+                ('Referral program', '+30 days of Pro for every friend', '/referral', 'gift'), ('Contact', 'Write to us', '/contact', 'mail')]),
+  ],
+  uName='Anna', uMail='anna@example.com', planName='Scout', planKind='free plan',
+  btnPlan='Plan “Scout”', acctLabel='Dashboard and plan',
+  usage='Monitors', usageOf='of', usageAria='Monitors: 3 of 10 used on the Scout plan. Open monitors',
+  cab='Dashboard', cabOpen='Open dashboard', addMon='Add monitor',
+  planCardH='Your plan', limits=[('Monitors', '3 of 10', 30), ('Check interval', 'every 5 minutes', None), ('History', '14 days', None), ('Check regions', '1', None)],
+  nextH='Next plan — “Explorer”, $5/mo', nextL='30 monitors, checks every 3 minutes, 30 days of history, UDP monitors.',
+  cmpPlans='Compare plans', managePlan='Plan & billing',
+  needPlan='from “Navigator”',
+  cabGroups=[
+   ('Monitoring', [('Monitors', 'Uptime, SSL, DNS, ping', '/monitors', 'activity'), ('Incidents', 'What went down and for how long', '/incidents', 'alert-triangle'),
+                   ('Cron jobs', 'Alert when a job goes silent', '/heartbeat', 'heart-pulse'), ('Synthetic checks', 'Requests and browser scenarios on a schedule', '/synthetics', 'list-checks'),
+                   ('Asset register', 'Domains and certificates, expiry dates', '/registry', 'calendar'), ('Performance', 'Monitor response times', '/performance', 'trending-up')]),
+   ('Data', [('My domains', 'Every domain you watch', '/domains', 'globe'), ('Check history', 'Your tool runs', '/history', 'clock'),
+             ('AI visibility', 'Projects and missed prompts', '/ai-visibility/projects', 'sparkles'), ('SEO & Release Guard', 'Pages a release broke', '/seo-guard', 'search'),
+             ('Competitor Radar', 'Pricing and landing changes', '/radar', 'radar'), ('RUM', 'Web Vitals of real visitors', '/rum', 'gauge', 'pro'),
+             ('SLA reports', 'Uptime for last month', '/sla-report', 'file-text')]),
+   ('Connections', [('Status page', 'Public page for your customers', '/status-settings', 'monitor-check'), ('Integrations', 'Telegram, Slack, Discord, email', '/integrations', 'puzzle'),
+                    ('API keys', 'Access to the REST API', '/integrations', 'braces'), ('Webhooks & logs', 'Log of sent alerts', '/monitor-logs', 'send'),
+                    ('Monitoring IP addresses', 'For your firewall allowlist', '/monitoring-ips', 'shield')]),
+   ('Account', [('Profile & settings', 'Name, email, password, notifications', '/settings', 'settings'), ('Team', 'Invite colleagues', '/team', 'users'),
+                ('Plan & billing', 'Change plan, invoices', '/upgrade', 'credit-card'), ('Referrals', '+30 days of Pro for every friend', '/referral', 'gift'),
+                ('Sessions', 'Where you are signed in', '/sessions', 'key-round')]),
+  ],
+  logout='Sign out',
   cmdLabel='Search the site', cmdPh='Tool, page or website address', cmdNav='select', cmdOpen='open', cmdClose='close',
   langRow='Language',
-  demoH='enterno.io header: concept', demoLead='The whole site in three menus, search across pages and tools, sign in and sign up always visible. Try it: press “/” or open a menu.',
+  demoH='enterno.io header: concept, version 2', demoLead='Everything the site does in four menus: product, 69 tools with icons and descriptions, resources, and once signed in, a dashboard with a clear plan. Try it: press “/”, open a menu or switch to “Signed in”.',
   guest='Guest', member='Signed in',
   cards=[
-   ('The whole site, not just tools', ['“Product” — monitoring and paid features, missing from the header until now.', '“Tools” — 77 checks by category, no truncated descriptions or scrolling inside the menu.', '“Resources” — articles, help, docs, outages, release history.']),
-   ('Search finds everything', ['The search field is visible and opens with “/” and Ctrl K.', 'It finds tools, pages and sections.', 'Type a website address and it offers to check it.']),
-   ('Sign in and sign up in plain sight', ['Two buttons side by side: “Sign in” and “Start free”.', 'On phones both come first in the menu, not at the bottom.', 'Signed in: avatar, plan, monitor meter and an account menu.']),
-   ('A clear language switch', ['RU and EN side by side, the current one highlighted.', 'Switching keeps you on the same page.', 'On phones it has its own row at the bottom of the menu.']),
+   ('Tools you can read at a glance', ['Every check has its icon and a one-line description, as in the /tools catalog.', 'Section tabs with icons and check counts; the first one is “Popular”.', 'On phones sections open one at a time, with the same icons and descriptions.']),
+   ('Plan and limit without guessing', ['“3/10” becomes “Monitors 3 of 10” with a fill bar.', 'The dashboard button says “Plan “Scout””.', 'The dashboard menu shows plan limits, what the next plan adds and what it costs.']),
+   ('The whole dashboard, not six links', ['The account menu lists every dashboard section: monitoring, data, connections, account.', 'Sections your plan does not include say which plan unlocks them.', '“Add monitor”, the main action, is always on top.']),
+   ('The whole product in one menu', ['Monitoring, cron, status pages, AI visibility, SEO regressions, competitor radar.', 'API, MCP server, integrations and batch check in a developer column.', '“Resources” now include the partner and referral programs.']),
   ],
-  note='Prototype for review: links go to real enterno.io pages, signing in is simulated. Tool data taken from the live site on 15.12.2026.',
-  i18n=dict(grpAct='Quick actions', grpPop='Popular', grpTools='Tools', grpCheck='Check a site',
+  trendsH='What we took from industry practice',
+  trends=[
+   'Few top-level items: three menus and “Pricing” as its own link.',
+   'Large panels instead of nested dropdowns, with an icon and a short line under every item.',
+   'One primary button in the header: “Start free” for guests, “Add monitor” in the dashboard menu once signed in.',
+   'Usage is visible where people work: in the header and the account menu, with the action next to it.',
+   'Site-wide keyboard search: “/” and Ctrl K, as in developer tools.',
+   'Menus open on click and from the keyboard, Esc closes them; on phones sections open one at a time.',
+  ],
+  note='Prototype for review: links go to real enterno.io pages, signing in is simulated (name and email are made up). Tools, dashboard sections and plans taken from the live site on 15.12.2026.',
+  i18n=dict(grpAct='Quick actions', grpPop='Popular', grpTools='Tools', grpCheck='Check a site', grpCab='Dashboard',
    chkHealth='Check %s with Health Score', none='Nothing found for “%s”. Open <a href="https://enterno.io/en/tools">all tools</a> or the <a href="https://enterno.io/en/help">help center</a>.',
-   menuOpen='Open menu', menuClose='Close menu',
-   actions=[['Create a free account', B + '/en/register', 'user', ''], ['Sign in', B + '/en/login', 'user', ''], ['Pricing', B + '/en/pricing', 'file', '']],
-   popular=['SSL', 'DNS', 'Health Score', 'PageSpeed', 'WHOIS', 'Ping']),
+   menuOpen='Open menu', menuClose='Close menu', allIn='All in section', allTools='All tools',
+   actions=[['Create a free account', B + '/en/register', 'user', '', 'out'], ['Sign in', B + '/en/login', 'log-out', '', 'out'],
+            ['Add monitor', B + '/en/monitors', 'plus', '', 'in'], ['Pricing', B + '/en/pricing', 'credit-card', '', '']],
+   popular=['/health', '/ssl', '/dns', '/speed', '/whois', '/ping']),
  ),
 }
+
 
 def ico(name, cls='ico'):
     return f'<svg class="{cls}" aria-hidden="true"><use href="#i-{name}"></use></svg>'
 
+
 def url(lang, path):
     return B + (path if lang == 'ru' else ('/en' + path if path != '/' else '/en/'))
 
-def items(lang, rows, group):
-    return ''.join(
-        f'<a class="p-item" href="{url(lang, h)}" data-idx="{group}" data-icon="{i}" data-hint="{group}">{ico(i)}<span><b>{t}</b><small>{d}</small></span></a>'
-        for t, d, h, i in rows)
 
-def ditems(lang, rows):
-    return ''.join(f'<li><a href="{url(lang, h)}">{ico(i)}{t}</a></li>' for t, d, h, i in rows)
+def item(lang, row, group, s, member=False):
+    t, d, h, i = row[:4]
+    tag = f'<em class="tag">{s["needPlan"]}</em>' if len(row) > 4 and row[4] == 'pro' else ''
+    m = ' data-member="1"' if member else ''
+    return (f'<a class="p-item" href="{url(lang, h)}" data-idx="{group}" data-icon="{i}"{m}>'
+            f'<span class="tile">{ico(i)}</span><span><b>{t}{tag}</b><small>{d}</small></span></a>')
+
+
+def col(lang, title, rows, group, s, member=False):
+    return f'<div class="p-col"><p class="p-title">{title}</p>' + ''.join(item(lang, r, group, s, member) for r in rows) + '</div>'
+
+
+def dlist(lang, rows, s):
+    out = ''
+    for r in rows:
+        t, d, h, i = r[:4]
+        tag = f'<em class="tag">{s["needPlan"]}</em>' if len(r) > 4 and r[4] == 'pro' else ''
+        out += f'<li><a href="{url(lang, h)}"><span class="tile tile--sm">{ico(i)}</span><span><b>{t}{tag}</b><small>{d}</small></span></a></li>'
+    return out
+
+
+def dsec(sid, title, body, icon=None, sub=False):
+    cls = 'd-sec d-sec--sub' if sub else 'd-sec'
+    lead = f'<span class="tile tile--sm">{ico(icon)}</span>' if icon else ''
+    return (f'<div class="{cls}"><button type="button" aria-expanded="false" aria-controls="{sid}">'
+            f'<span class="d-sec__t">{lead}{title}</span>{ico("chev", "ico chev")}</button><div id="{sid}" hidden>{body}</div></div>')
+
+
+def usage_bar(pct, label):
+    a = f'role="img" aria-label="{label}"' if label else 'aria-hidden="true"'
+    return f'<span class="bar" {a}><span class="bar__fill" data-w="{pct}"></span></span>'
+
 
 def build(lang):
     s = T[lang]
-    other_href = 'en.html' if lang == 'ru' else 'index.html'
-    ru_href, en_href = ('index.html', 'en.html')
+    sprite_syms = {**SPRITE, **EXTRA}
     sprite = '<svg width="0" height="0" class="sr-only" aria-hidden="true"><defs>' + ''.join(
-        f'<symbol id="i-{k}" viewBox="0 0 24 24">{v}</symbol>' for k, v in ICONS.items()) + '</defs></svg>'
+        f'<symbol id="i-{k}" viewBox="0 0 24 24">{v}</symbol>' for k, v in sorted(sprite_syms.items())) + '</defs></svg>'
     langsw = (f'<div class="lang" role="group" aria-label="{s["langLabel"]}">'
-              f'<a href="{ru_href}" hreflang="ru" lang="ru" aria-current="{str(lang=="ru").lower()}">RU</a>'
-              f'<a href="{en_href}" hreflang="en" lang="en" aria-current="{str(lang=="en").lower()}">EN</a></div>')
+              f'<a href="index.html" hreflang="ru" lang="ru" aria-current="{str(lang=="ru").lower()}">RU</a>'
+              f'<a href="en.html" hreflang="en" lang="en" aria-current="{str(lang=="en").lower()}">EN</a></div>')
     cards = ''.join(f'<section class="card"><h2>{h}</h2><ul>' + ''.join(f'<li>{x}</li>' for x in li) + '</ul></section>' for h, li in s['cards'])
+    trends = ''.join(f'<li>{x}</li>' for x in s['trends'])
+    limits = ''.join(
+        f'<li><span>{n}</span><b>{v}</b>' + (usage_bar(p, f'{n}: {v}') if p is not None else '') + '</li>' for n, v, p in s['limits'])
+    plan_card = (f'<div class="plan-card"><p class="p-title">{s["planCardH"]}</p>'
+                 f'<p class="plan-card__name">{s["planName"]} <span class="pill">{s["planKind"]}</span></p>'
+                 f'<ul class="limits">{limits}</ul>'
+                 f'<div class="plan-next"><b>{s["nextH"]}</b><span>{s["nextL"]}</span></div>'
+                 f'<div class="plan-card__act"><a class="btn btn--soft" href="{url(lang, "/pricing")}">{s["cmpPlans"]}</a>'
+                 f'<a class="btn btn--ghost" href="{url(lang, "/upgrade")}">{s["managePlan"]}</a></div></div>')
+    profile = (f'<div class="who"><span class="avatar avatar--lg" aria-hidden="true">{s["uName"][0]}</span>'
+               f'<span><b>{s["uName"]}</b><small>{s["uMail"]}</small></span></div>')
+    cab_cols = ''.join(col(lang, g, rows, s['cab'], s, member=True) for g, rows in s['cabGroups'])
+    prod_cols = ''.join(col(lang, g, rows, s['product'], s) for g, rows in s['prod'])
+    res_cols = ''.join(col(lang, g, rows, s['res'], s) for g, rows in s['res_'])
+    card_l = ''.join(f'<li>{ico("check", "ico ico--sm")}{x}</li>' for x in s['cardL'])
+    mon_used = s['limits'][0][1]
+
+    d_cab = ''.join(dsec(f'd-cab-{k}', g, f'<ul>{dlist(lang, rows, s)}</ul>', sub=True) for k, (g, rows) in enumerate(s['cabGroups']))
+    d_prod = ''.join(f'<p class="d-sub">{g}</p><ul>{dlist(lang, rows, s)}</ul>' for g, rows in s['prod'])
+    d_res = ''.join(f'<p class="d-sub">{g}</p><ul>{dlist(lang, rows, s)}</ul>' for g, rows in s['res_'])
+
     html = f'''<!DOCTYPE html>
 <html lang="{lang}">
 <head>
@@ -173,26 +291,24 @@ def build(lang):
   <div class="hdr__in">
     <a class="logo" href="{url(lang, "/")}"><img src="logo.svg" alt="" width="32" height="32"><span>enterno<span>.io</span></span></a>
     <nav class="nav" aria-label="{s["navLabel"]}">
-      <button type="button" class="nav__btn" aria-expanded="false" aria-controls="p-product">{s["product"]}{ico("chev", "ico ico--sm chev")}</button>
-      <button type="button" class="nav__btn" aria-expanded="false" aria-controls="p-tools">{s["tools"]}{ico("chev", "ico ico--sm chev")}</button>
-      <button type="button" class="nav__btn" aria-expanded="false" aria-controls="p-res">{s["res"]}{ico("chev", "ico ico--sm chev")}</button>
-      <a class="nav__link" href="{url(lang, "/pricing")}" data-idx="{s["product"]}" data-icon="file">{s["pricing"]}</a>
+      <button type="button" class="nav__btn" data-panel aria-expanded="false" aria-controls="p-product">{s["product"]}{ico("chev", "ico ico--sm chev")}</button>
+      <button type="button" class="nav__btn" data-panel aria-expanded="false" aria-controls="p-tools">{s["tools"]}{ico("chev", "ico ico--sm chev")}</button>
+      <button type="button" class="nav__btn" data-panel aria-expanded="false" aria-controls="p-res">{s["res"]}{ico("chev", "ico ico--sm chev")}</button>
+      <a class="nav__link" href="{url(lang, "/pricing")}" data-idx="{s["product"]}" data-icon="credit-card">{s["pricing"]}</a>
     </nav>
     <div class="act">
       <button type="button" class="search-trigger" data-cmd-open aria-label="{s["search"]} (Ctrl K)">{ico("search")}<span>{s["search"]}</span><kbd>/</kbd></button>
       {langsw}
       <a class="btn btn--ghost guest" href="{url(lang, "/login")}">{s["login"]}</a>
       <a class="btn btn--primary guest" href="{url(lang, "/register")}">{s["signup"]}</a>
-      <a class="meter member" href="{url(lang, "/monitors")}" title="{s["meterTitle"]}" aria-label="{s["meterTitle"]}">{s["meter"]}</a>
-      <div class="acct member">
-        <button type="button" class="acct__btn" aria-expanded="false" aria-controls="acct-menu"><span class="avatar" aria-hidden="true">{s["acctName"][0]}</span><span class="plan">{s["acctPlan"]}</span><span class="sr-only">{s["acctLabel"]}</span></button>
-        <div class="panel panel--acct" id="acct-menu" hidden>
-          <a class="p-item" href="{url(lang, "/dashboard")}">{ico("layout")}<span><b>{s["acctDash"]}</b></span></a>
-          <a class="p-item" href="{url(lang, "/monitors")}">{ico("activity")}<span><b>{s["acctMon"]}</b></span></a>
-          <a class="p-item" href="{url(lang, "/settings")}">{ico("settings")}<span><b>{s["acctSet"]}</b></span></a>
-          <a class="p-item" href="{url(lang, "/logout")}">{ico("logout")}<span><b>{s["acctOut"]}</b></span></a>
-        </div>
-      </div>
+      <a class="usage member" href="{url(lang, "/monitors")}" aria-label="{s["usageAria"]}">
+        <span class="usage__top"><span class="usage__l">{s["usage"]}</span><b>{mon_used}</b></span>{usage_bar(30, "")}
+      </a>
+      <button type="button" class="acct__btn member" data-panel aria-expanded="false" aria-controls="p-acct">
+        <span class="avatar" aria-hidden="true">{s["uName"][0]}</span>
+        <span class="acct__txt"><b>{s["uName"]}</b><small>{s["btnPlan"]}</small></span>{ico("chev", "ico ico--sm chev")}
+        <span class="sr-only">— {s["acctLabel"]}</span>
+      </button>
       <button type="button" class="icon-btn only-m" data-cmd-open aria-label="{s["search"]}">{ico("search")}</button>
       <button type="button" class="icon-btn only-m" id="burger" aria-expanded="false" aria-controls="drawer" aria-label="{s["i18n"]["menuOpen"]}"><svg class="ico" aria-hidden="true"><use href="#i-menu"></use></svg></button>
     </div>
@@ -200,25 +316,32 @@ def build(lang):
 
   <div class="panel panel--product" id="p-product" hidden>
     <div class="panel__in">
-      <div><p class="p-title">{s["prodMon"]}</p>{items(lang, s["products"], s["product"])}</div>
-      <div><p class="p-title">{s["prodDev"]}</p>{items(lang, s["devs"], s["product"])}</div>
-      <aside class="p-card guest"><h3>{s["cardH"]}</h3><p>{s["cardP"]}</p><a class="btn btn--primary" href="{url(lang, "/register")}">{s["cardBtn"]}</a><span class="p-card__note">{s["cardNote"]}</span></aside>
-      <aside class="p-card member"><h3>{s["acctPlan"]} · {s["meter"]}</h3><p>{s["cardP"]}</p><a class="btn btn--primary" href="{url(lang, "/dashboard")}">{s["acctDash"]}</a></aside>
+      {prod_cols}
+      <aside class="p-card guest"><h3>{s["cardH"]}</h3><ul class="checks">{card_l}</ul><a class="btn btn--primary" href="{url(lang, "/register")}">{s["cardBtn"]}</a><span class="p-card__note">{s["cardNote"]}</span></aside>
     </div>
   </div>
   <div class="panel panel--tools" id="p-tools" hidden>
     <div class="panel__in">
       <div class="cats" role="tablist" aria-orientation="vertical" aria-label="{s["tools"]}"></div>
-      <div class="tlist" id="tlist" role="tabpanel"></div>
+      <div class="tpane">
+        <div class="tpane__head"><h3 id="tpane-h"></h3><a id="tpane-all" href="{url(lang, "/tools")}">{s["toolsAllIn"]}</a></div>
+        <div class="tlist" id="tlist" role="tabpanel" aria-labelledby="tpane-h"></div>
+      </div>
       <div class="tools-foot"><span>{s["toolsFoot"]}</span><a href="{url(lang, "/tools")}">{s["toolsAll"]}: <span data-tools-total></span></a></div>
     </div>
   </div>
   <div class="panel panel--res" id="p-res" hidden>
+    <div class="panel__in">{res_cols}</div>
+  </div>
+  <div class="panel panel--acct member" id="p-acct" hidden>
     <div class="panel__in">
-      <div><p class="p-title">{s["resLearn"]}</p>{items(lang, s["learn"], s["res"])}</div>
-      <div><p class="p-title">{s["resHelp"]}</p>{items(lang, s["help_"], s["res"])}</div>
-      <div><p class="p-title">{s["resNews"]}</p>{items(lang, s["news"], s["res"])}</div>
-      <div><p class="p-title">{s["resRef"]}</p>{items(lang, s["refs"], s["res"])}</div>
+      <div class="acct-side">{profile}{plan_card}</div>
+      <div class="acct-main">
+        <div class="acct-main__head"><a class="cab-link" href="{url(lang, "/dashboard")}" data-idx="{s["cab"]}" data-icon="layout-dashboard" data-member="1">{ico("layout-dashboard")}{s["cabOpen"]}</a>
+          <a class="btn btn--primary" href="{url(lang, "/monitors")}">{ico("plus", "ico ico--sm")}{s["addMon"]}</a></div>
+        <div class="acct-cols">{cab_cols}</div>
+        <div class="acct-main__foot"><a href="{url(lang, "/logout")}">{ico("log-out", "ico ico--sm")}{s["logout"]}</a></div>
+      </div>
     </div>
   </div>
 </header>
@@ -229,17 +352,17 @@ def build(lang):
     <a class="btn btn--ghost btn--block" href="{url(lang, "/login")}">{s["login"]}</a>
   </div>
   <div class="d-acct member">
-    <a class="d-member" href="{url(lang, "/dashboard")}"><span class="avatar" aria-hidden="true">{s["acctName"][0]}</span><div><b>{s["dHello"]}</b><span class="plan">{s["dPlan"]}</span></div>{ico("chev", "ico ico--sm")}</a>
+    {profile}
+    <a class="d-usage" href="{url(lang, "/monitors")}" aria-label="{s["usageAria"]}"><span><span class="usage__l">{s["planName"]} · {s["planKind"]}</span><b>{s["usage"]} {mon_used}</b></span>{usage_bar(30, "")}</a>
+    <a class="btn btn--primary btn--block" href="{url(lang, "/monitors")}">{ico("plus", "ico ico--sm")}{s["addMon"]}</a>
   </div>
   <button type="button" class="d-search" data-cmd-open>{ico("search")}{s["search"]}</button>
-  <div class="d-sec"><button type="button" aria-expanded="false" aria-controls="d-product">{s["product"]}{ico("chev", "ico chev")}</button>
-    <ul id="d-product" hidden><li class="d-sub">{s["prodMon"]}</li>{ditems(lang, s["products"])}<li class="d-sub">{s["prodDev"]}</li>{ditems(lang, s["devs"])}</ul></div>
-  <div class="d-sec"><button type="button" aria-expanded="false" aria-controls="d-tools">{s["tools"]}{ico("chev", "ico chev")}</button>
-    <ul id="d-tools" hidden><li><a href="{url(lang, "/tools")}">{ico("layout")}{s["toolsAll"]}</a></li></ul></div>
-  <div class="d-sec"><button type="button" aria-expanded="false" aria-controls="d-res">{s["res"]}{ico("chev", "ico chev")}</button>
-    <ul id="d-res" hidden>{ditems(lang, s["learn"] + s["help_"] + s["news"] + s["refs"])}</ul></div>
+  <div class="member">{dsec("d-cab", s["cab"], f'<a class="d-row" href="{url(lang, "/dashboard")}">{ico("layout-dashboard")}{s["cabOpen"]}</a>{d_cab}<div class="d-plan">{plan_card}</div>')}</div>
+  {dsec("d-product", s["product"], d_prod)}
+  {dsec("d-tools", s["tools"], f'<div id="d-tools-list"></div><a class="d-row" href="{url(lang, "/tools")}">{ico("layout-dashboard")}{s["toolsAll"]}: <span data-tools-total></span></a>')}
+  {dsec("d-res", s["res"], d_res)}
   <a class="d-link" href="{url(lang, "/pricing")}">{s["pricing"]}</a>
-  <div class="d-acct member"><a class="d-link" href="{url(lang, "/logout")}">{s["acctOut"]}</a></div>
+  <a class="d-link member" href="{url(lang, "/logout")}">{s["logout"]}</a>
   <div class="d-lang"><span>{s["langRow"]}</span>{langsw}</div>
 </div>
 
@@ -256,9 +379,10 @@ def build(lang):
   <p class="demo-lead">{s["demoLead"]}</p>
   <div class="demo-ctl" role="group" aria-label="{s["guest"]} / {s["member"]}">
     <button type="button" class="chip" data-set-auth="out" aria-pressed="true">{ico("user")}{s["guest"]}</button>
-    <button type="button" class="chip" data-set-auth="in" aria-pressed="false">{ico("layout")}{s["member"]}</button>
+    <button type="button" class="chip" data-set-auth="in" aria-pressed="false">{ico("layout-dashboard")}{s["member"]}</button>
   </div>
   <div class="grid">{cards}</div>
+  <section class="trends"><h2>{s["trendsH"]}</h2><ul>{trends}</ul></section>
   <p class="note">{s["note"]}</p>
 </main>
 <script>window.ENT_I18N = {{ "{lang}": {json.dumps(s["i18n"], ensure_ascii=False)} }};</script>
@@ -268,6 +392,7 @@ def build(lang):
 </html>
 '''
     return html
+
 
 for lang, name in (('ru', 'index.html'), ('en', 'en.html')):
     (D / name).write_text(build(lang), encoding='utf-8')

@@ -3,7 +3,11 @@
   'use strict';
   var L = document.documentElement.lang === 'en' ? 'en' : 'ru';
   var S = window.ENT_I18N[L];
-  var TOOLS = (window.ENT_TOOLS || {})[L] || [];
+  var TD = (window.ENT_TOOLS || {})[L] || { groups: [], popular: [] };
+  var TOOLS = TD.groups;
+  var BASE = 'https://enterno.io' + (L === 'en' ? '/en' : '');
+  function turl(h) { return BASE + (h === '/' && L === 'en' ? '/' : h); }
+  function svg(name, cls) { return '<svg class="' + (cls || 'ico') + '" aria-hidden="true"><use href="#i-' + name + '"></use></svg>'; }
   var hdr = document.querySelector('.hdr');
   var desktop = window.matchMedia('(min-width:1024px)');
 
@@ -24,7 +28,7 @@
     btn.setAttribute('aria-expanded', 'true');
     panelOf(btn).hidden = false;
   }
-  document.querySelectorAll('.nav__btn').forEach(function (btn) {
+  document.querySelectorAll('[data-panel]').forEach(function (btn) {
     btn.addEventListener('click', function () {
       if (openBtn === btn) closePanel(false); else openPanel(btn);
     });
@@ -36,36 +40,49 @@
     });
   });
   document.addEventListener('click', function (e) {
-    if (openBtn && !e.target.closest('.panel') && !e.target.closest('.nav__btn')) closePanel(false);
-    if (acctOpen && !e.target.closest('.acct')) toggleAcct(false);
+    if (openBtn && !e.target.closest('.panel') && !e.target.closest('[data-panel]')) closePanel(false);
   });
   document.addEventListener('focusin', function (e) {
     if (openBtn && !e.target.closest('.panel') && e.target !== openBtn) closePanel(false);
   });
 
-  /* ── инструменты: категория → список ── */
+  /* ── инструменты: раздел → проверки с иконкой и описанием ── */
+  var total = TOOLS.reduce(function (n, c) { return n + c.items.length; }, 0);
+  var byHref = {};
+  TOOLS.forEach(function (g) { g.items.forEach(function (it) { byHref[it.h] = it; }); });
+  var CATS = [{ name: S.grpPop, i: 'flame', a: '/tools', items: TD.popular.map(function (h) { return byHref[h]; }).filter(Boolean) }].concat(TOOLS);
+  function toolLink(it, cls) {
+    var a = document.createElement('a');
+    a.className = cls; a.href = turl(it.h);
+    a.innerHTML = '<span class="tile' + (cls === 'p-item' ? '' : ' tile--sm') + '">' + svg(it.i || 'search') + '</span><span><b></b><small></small></span>';
+    a.querySelector('b').textContent = it.t; a.querySelector('small').textContent = it.d || '';
+    return a;
+  }
   var cats = document.querySelector('.cats');
-  var tlist = document.querySelector('.tlist');
+  var tlist = document.getElementById('tlist');
+  var tHead = document.getElementById('tpane-h');
+  var tAll = document.getElementById('tpane-all');
   function renderCat(i) {
-    var c = TOOLS[i]; if (!c) return;
+    var c = CATS[i]; if (!c) return;
     cats.querySelectorAll('.cat').forEach(function (b, k) { b.setAttribute('aria-selected', k === i ? 'true' : 'false'); b.tabIndex = k === i ? 0 : -1; });
     tlist.innerHTML = '';
-    tlist.setAttribute('aria-label', c.name);
-    c.items.forEach(function (it) {
-      var a = document.createElement('a'); a.href = 'https://enterno.io' + it.h; a.textContent = it.t; tlist.appendChild(a);
-    });
+    tHead.textContent = c.name;
+    tAll.href = turl(c.a);
+    tAll.textContent = i === 0 ? S.allTools + ': ' + total : S.allIn + ': ' + c.items.length;
+    tlist.setAttribute('aria-labelledby', 'cat-' + i);
+    c.items.forEach(function (it) { tlist.appendChild(toolLink(it, 'p-item')); });
   }
   if (cats) {
-    TOOLS.forEach(function (c, i) {
+    CATS.forEach(function (c, i) {
       var b = document.createElement('button');
       b.type = 'button'; b.className = 'cat'; b.setAttribute('role', 'tab'); b.id = 'cat-' + i;
       b.setAttribute('aria-controls', 'tlist');
-      b.innerHTML = '<span></span><em>' + c.items.length + '</em>';
-      b.firstChild.textContent = c.name;
+      b.innerHTML = svg(c.i) + '<span></span><em>' + c.items.length + '</em>';
+      b.querySelector('span').textContent = c.name;
       b.addEventListener('click', function () { renderCat(i); });
       b.addEventListener('mouseenter', function () { if (desktop.matches) renderCat(i); });
       b.addEventListener('keydown', function (e) {
-        var n = TOOLS.length, k = null;
+        var n = CATS.length, k = null;
         if (e.key === 'ArrowDown') k = (i + 1) % n; else if (e.key === 'ArrowUp') k = (i - 1 + n) % n;
         else if (e.key === 'ArrowRight') { e.preventDefault(); var a = tlist.querySelector('a'); if (a) a.focus(); return; }
         if (k !== null) { e.preventDefault(); renderCat(k); cats.children[k].focus(); }
@@ -73,41 +90,37 @@
       cats.appendChild(b);
     });
     renderCat(0);
-    var total = TOOLS.reduce(function (s, c) { return s + c.items.length; }, 0);
-    document.querySelectorAll('[data-tools-total]').forEach(function (el) { el.textContent = total; });
   }
+  document.querySelectorAll('[data-tools-total]').forEach(function (el) { el.textContent = total; });
 
-  /* мобильное меню: инструменты по категориям */
-  var dTools = document.getElementById('d-tools');
+  /* мобильное меню: каждый раздел инструментов раскрывается отдельно */
+  var dTools = document.getElementById('d-tools-list');
   if (dTools) {
-    var allLi = dTools.lastElementChild;
-    TOOLS.forEach(function (c) {
-      var h = document.createElement('li'); h.className = 'd-sub'; h.textContent = c.name; dTools.insertBefore(h, allLi);
-      c.items.forEach(function (it) {
-        var li = document.createElement('li'), a = document.createElement('a');
-        a.href = 'https://enterno.io' + it.h; a.textContent = it.t; li.appendChild(a); dTools.insertBefore(li, allLi);
-      });
+    TOOLS.forEach(function (c, k) {
+      var sec = document.createElement('div'); sec.className = 'd-sec d-sec--sub';
+      var b = document.createElement('button'); b.type = 'button'; b.setAttribute('aria-expanded', 'false'); b.setAttribute('aria-controls', 'd-tg-' + k);
+      b.innerHTML = '<span class="d-sec__t"><span class="tile tile--sm">' + svg(c.i) + '</span><span></span></span><em>' + c.items.length + '</em>';
+      b.querySelector('.d-sec__t>span:last-child').textContent = c.name;
+      var box = document.createElement('div'); box.id = 'd-tg-' + k; box.hidden = true;
+      var ul = document.createElement('ul');
+      c.items.forEach(function (it) { var li = document.createElement('li'); li.appendChild(toolLink(it, '')); ul.appendChild(li); });
+      box.appendChild(ul); sec.appendChild(b); sec.appendChild(box); dTools.appendChild(sec);
     });
   }
 
-  /* ── меню аккаунта ── */
-  var acctOpen = false;
-  var acctBtn = document.querySelector('.acct__btn');
-  var acctMenu = document.getElementById('acct-menu');
-  function toggleAcct(v) {
-    acctOpen = v; acctBtn.setAttribute('aria-expanded', v ? 'true' : 'false'); acctMenu.hidden = !v;
-    if (v) { var f = acctMenu.querySelector('a'); if (f) f.focus(); }
-  }
-  if (acctBtn) acctBtn.addEventListener('click', function () { toggleAcct(!acctOpen); });
-
   /* ── поиск по сайту ── */
   var idx = [];
-  function add(group, t, h, icon, hint) { idx.push({ g: group, t: t, h: h, i: icon, k: hint || '' }); }
-  S.actions.forEach(function (x) { add(S.grpAct, x[0], x[1], x[2], x[3]); });
+  function add(group, t, h, icon, hint, auth, extra) { idx.push({ g: group, t: t, h: h, i: icon, k: hint || '', a: auth || '', x: extra || '' }); }
+  S.actions.forEach(function (x) { add(S.grpAct, x[0], x[1], x[2], x[3], x[4]); });
+  var seen = {};
   document.querySelectorAll('[data-idx]').forEach(function (a) {
-    add(a.getAttribute('data-idx'), (a.querySelector('b') || a).textContent.trim(), a.getAttribute('href'), a.getAttribute('data-icon') || 'file', a.getAttribute('data-hint'));
+    var b = a.querySelector('b'), t = (b ? (b.firstChild ? b.firstChild.textContent : b.textContent) : a.textContent).trim(), h = a.getAttribute('href');
+    if (seen[t + h]) return; seen[t + h] = 1;
+    var sm = a.querySelector('small');
+    add(a.getAttribute('data-idx'), t, h, a.getAttribute('data-icon') || 'file-text', a.getAttribute('data-idx'), a.hasAttribute('data-member') ? 'in' : '', sm ? sm.textContent : '');
   });
-  TOOLS.forEach(function (c) { c.items.forEach(function (it) { add(S.grpTools, it.t, 'https://enterno.io' + it.h, 'tool', c.name); }); });
+  TOOLS.forEach(function (c) { c.items.forEach(function (it) { add(S.grpTools, it.t, turl(it.h), it.i || 'search', c.name, '', it.d); }); });
+  function visible(x) { return !x.a || x.a === document.body.getAttribute('data-auth'); }
 
   var cmd = document.getElementById('cmd');
   var input = document.getElementById('cmd-input');
@@ -126,18 +139,19 @@
     if (raw && isDomain(raw)) {
       var host = raw.replace(/^https?:\/\//, '').split('/')[0];
       // ?url= сейчас подхватывает только /health (health.php); SSL и DNS адрес из ссылки не берут
-      res.push({ g: S.grpCheck, t: S.chkHealth.replace('%s', host), h: 'https://enterno.io' + (L === 'en' ? '/en/' : '/') + 'health?url=' + encodeURIComponent(host), i: 'play', k: 'Health Score' });
+      res.push({ g: S.grpCheck, t: S.chkHealth.replace('%s', host), h: turl('/health') + '?url=' + encodeURIComponent(host), i: 'activity', k: 'Health Score' });
     }
-    if (!q) res = res.concat(idx.filter(function (x) { return x.g === S.grpAct; }), S.popular.map(function (p) {
-      var f = idx.find(function (x) { return x.t === p; }); return f && { g: S.grpPop, t: f.t, h: f.h, i: f.i, k: f.k };
+    if (!q) res = res.concat(idx.filter(function (x) { return x.g === S.grpAct && visible(x); }), S.popular.map(function (p) {
+      var f = byHref[p]; return f && { g: S.grpPop, t: f.t, h: turl(f.h), i: f.i, k: f.d };
     }).filter(Boolean));
     else {
       var words = q.split(/\s+/);
       var inTitle = function (x) { var t = norm(x.t); return words.every(function (w) { return t.indexOf(w) >= 0; }); };
-      var byTitle = idx.filter(inTitle);
+      var pool = idx.filter(visible);
+      var byTitle = pool.filter(inTitle);
       byTitle.sort(function (a, b) { return (norm(a.t).indexOf(q) === 0 ? 0 : 1) - (norm(b.t).indexOf(q) === 0 ? 0 : 1); });
-      // совпадение только по категории — в конце и не больше 5, чтобы «dns» не выводил весь раздел
-      var byHint = idx.filter(function (x) { return !inTitle(x) && words.every(function (w) { return norm(x.t + ' ' + x.k).indexOf(w) >= 0; }); }).slice(0, 5);
+      // совпадение только по разделу или описанию — в конце и не больше 8, чтобы «dns» не выводил весь раздел
+      var byHint = pool.filter(function (x) { return !inTitle(x) && words.every(function (w) { return norm(x.t + ' ' + x.k + ' ' + x.x).indexOf(w) >= 0; }); }).slice(0, 8);
       res = res.concat(byTitle.slice(0, 40), byHint);
     }
     list.innerHTML = ''; opts = []; sel = 0;
@@ -215,7 +229,6 @@
     if (e.key === 'Escape') {
       if (!cmd.hidden) closeCmd();
       else if (openBtn) closePanel(true);
-      else if (acctOpen) { toggleAcct(false); acctBtn.focus(); }
       else if (!drawer.hidden) closeDrawer(true);
     }
   });
