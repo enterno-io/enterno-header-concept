@@ -117,7 +117,7 @@
     var b = a.querySelector('b'), t = (b ? (b.firstChild ? b.firstChild.textContent : b.textContent) : a.textContent).trim(), h = a.getAttribute('href');
     if (seen[t + h]) return; seen[t + h] = 1;
     var sm = a.querySelector('small');
-    add(a.getAttribute('data-idx'), t, h, a.getAttribute('data-icon') || 'file-text', a.getAttribute('data-idx'), a.hasAttribute('data-member') ? 'in' : '', sm ? sm.textContent : '');
+    add(a.getAttribute('data-idx'), t, h, a.getAttribute('data-icon') || 'file-text', a.getAttribute('data-idx'), a.hasAttribute('data-member') ? 'in' : '', sm ? sm.textContent : (a.getAttribute('data-desc') || ''));
   });
   TOOLS.forEach(function (c) { c.items.forEach(function (it) { add(S.grpTools, it.t, turl(it.h), it.i || 'search', c.name, '', it.d); }); });
   function visible(x) { return !x.a || x.a === document.body.getAttribute('data-auth'); }

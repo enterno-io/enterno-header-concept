@@ -64,8 +64,10 @@ T = {
   usage='Мониторы', usageOf='из', usageAria='Мониторы: занято 3 из 10 по тарифу «Разведчик». Открыть мониторы',
   cab='Кабинет', cabOpen='Открыть кабинет', addMon='Добавить монитор',
   planCardH='Ваш тариф', limits=[('Мониторы', '3 из 10', 30), ('Интервал проверки', 'раз в 5 минут', None), ('История', '14 дней', None), ('Регионы проверки', '1', None)],
-  nextH='Следующий тариф — «Следопыт», 299 ₽/мес', nextL='30 мониторов, проверка раз в 3 минуты, история 30 дней, UDP-мониторы.',
-  cmpPlans='Сравнить тарифы', managePlan='Тариф и оплата',
+  cmpPlans='Сравнить тарифы', managePlan='Тариф и оплата', upgrade='Повысить тариф', inclH='Входит в тариф',
+  incl=['Проверка раз в 5 минут', 'История 14 дней', '1 регион проверки', 'Массовая проверка до 10 адресов', 'Оповещения в Telegram и на почту', '69 инструментов без ограничений'],
+  nextShort='«Следопыт» за 299 ₽/мес: 30 мониторов, проверка раз в 3 минуты, история 30 дней',
+  statusOk='3 монитора работают, открытых инцидентов нет',
   needPlan='с тарифа «Штурман»',
   cabGroups=[
    ('Наблюдение', [('Мониторы', 'Доступность, SSL, DNS, ping', '/monitors', 'activity'), ('Инциденты', 'Что падало и сколько длилось', '/incidents', 'alert-triangle'),
@@ -89,8 +91,8 @@ T = {
   guest='Гость', member='Вошел в аккаунт',
   cards=[
    ('Инструменты читаются с первого взгляда', ['У каждой проверки своя иконка и описание в одну строку, как в каталоге /tools.', 'Вкладки разделов с иконками и числом проверок, первая — «Популярное».', 'В телефоне разделы раскрываются по одному, внутри — те же иконки и описания.']),
-   ('Тариф и лимит понятны без догадок', ['Вместо «3/10» — «Мониторы 3 из 10» с полосой заполнения.', 'На кнопке кабинета написано «Тариф „Разведчик“».', 'В кабинете — лимиты тарифа, что даст следующий тариф и сколько он стоит.']),
-   ('Кабинет целиком, а не шесть ссылок', ['Меню аккаунта показывает все разделы кабинета: наблюдение, данные, подключения, аккаунт.', 'Разделы, которых нет в текущем тарифе, помечены, с какого тарифа они доступны.', 'Кнопка «Добавить монитор» — главное действие — всегда сверху.']),
+   ('Тариф и лимит понятны без догадок', ['Вместо «3/10» — «Мониторы 3 из 10» с полосой заполнения.', 'На кнопке кабинета написано «Тариф „Разведчик“».', 'Карточка тарифа короткая: занятые мониторы, все, что входит, и кнопка «Повысить тариф» с ценой следующего.']),
+   ('Кабинет целиком, а не шесть ссылок', ['Меню аккаунта показывает все разделы кабинета: наблюдение, данные, подключения, аккаунт.', 'Разделы, которых нет в текущем тарифе, помечены, с какого тарифа они доступны.', 'Пункты без подписей читаются быстрее, «Добавить монитор» сверху, «Выйти» отдельной кнопкой внизу, рядом — состояние мониторов.']),
    ('Весь продукт в одном меню', ['Мониторинг, cron, статус-страницы, AI-видимость, SEO-регрессии, радар конкурентов.', 'API, MCP-сервер, интеграции, массовая проверка — отдельной колонкой для разработчиков.', 'В «Ресурсах» добавлены партнерская и реферальная программы.']),
   ],
   trendsH='Что взято из мировой практики',
@@ -154,8 +156,10 @@ T = {
   usage='Monitors', usageOf='of', usageAria='Monitors: 3 of 10 used on the Scout plan. Open monitors',
   cab='Dashboard', cabOpen='Open dashboard', addMon='Add monitor',
   planCardH='Your plan', limits=[('Monitors', '3 of 10', 30), ('Check interval', 'every 5 minutes', None), ('History', '14 days', None), ('Check regions', '1', None)],
-  nextH='Next plan — “Explorer”, $5/mo', nextL='30 monitors, checks every 3 minutes, 30 days of history, UDP monitors.',
-  cmpPlans='Compare plans', managePlan='Plan & billing',
+  cmpPlans='Compare plans', managePlan='Plan & billing', upgrade='Upgrade plan', inclH='Included',
+  incl=['Checks every 5 minutes', '14 days of history', '1 check region', 'Batch check up to 10 addresses', 'Alerts to Telegram and email', '69 tools, no limits'],
+  nextShort='“Explorer” for $5/mo: 30 monitors, checks every 3 minutes, 30 days of history',
+  statusOk='3 monitors up, no open incidents',
   needPlan='from “Navigator”',
   cabGroups=[
    ('Monitoring', [('Monitors', 'Uptime, SSL, DNS, ping', '/monitors', 'activity'), ('Incidents', 'What went down and for how long', '/incidents', 'alert-triangle'),
@@ -179,8 +183,8 @@ T = {
   guest='Guest', member='Signed in',
   cards=[
    ('Tools you can read at a glance', ['Every check has its icon and a one-line description, as in the /tools catalog.', 'Section tabs with icons and check counts; the first one is “Popular”.', 'On phones sections open one at a time, with the same icons and descriptions.']),
-   ('Plan and limit without guessing', ['“3/10” becomes “Monitors 3 of 10” with a fill bar.', 'The dashboard button says “Plan “Scout””.', 'The dashboard menu shows plan limits, what the next plan adds and what it costs.']),
-   ('The whole dashboard, not six links', ['The account menu lists every dashboard section: monitoring, data, connections, account.', 'Sections your plan does not include say which plan unlocks them.', '“Add monitor”, the main action, is always on top.']),
+   ('Plan and limit without guessing', ['“3/10” becomes “Monitors 3 of 10” with a fill bar.', 'The dashboard button says “Plan “Scout””.', 'A short plan card: monitors used, everything included, and an “Upgrade plan” button with the next price.']),
+   ('The whole dashboard, not six links', ['The account menu lists every dashboard section: monitoring, data, connections, account.', 'Sections your plan does not include say which plan unlocks them.', 'Items without captions scan faster, “Add monitor” on top, “Sign out” as its own button at the bottom next to monitor status.']),
    ('The whole product in one menu', ['Monitoring, cron, status pages, AI visibility, SEO regressions, competitor radar.', 'API, MCP server, integrations and batch check in a developer column.', '“Resources” now include the partner and referral programs.']),
   ],
   trendsH='What we took from industry practice',
@@ -214,8 +218,10 @@ def url(lang, path):
 def item(lang, row, group, s, member=False):
     t, d, h, i = row[:4]
     tag = f'<em class="tag">{s["needPlan"]}</em>' if len(row) > 4 and row[4] == 'pro' else ''
-    m = ' data-member="1"' if member else ''
-    return (f'<a class="p-item" href="{url(lang, h)}" data-idx="{group}" data-icon="{i}"{m}>'
+    if member:  # меню кабинета: только название, описание остается для поиска
+        return (f'<a class="p-item p-item--c" href="{url(lang, h)}" data-idx="{group}" data-icon="{i}" data-member="1" data-desc="{d}">'
+                f'<span class="tile tile--sm">{ico(i)}</span><span><b>{t}{tag}</b></span></a>')
+    return (f'<a class="p-item" href="{url(lang, h)}" data-idx="{group}" data-icon="{i}">'
             f'<span class="tile">{ico(i)}</span><span><b>{t}{tag}</b><small>{d}</small></span></a>')
 
 
@@ -223,12 +229,13 @@ def col(lang, title, rows, group, s, member=False):
     return f'<div class="p-col"><p class="p-title">{title}</p>' + ''.join(item(lang, r, group, s, member) for r in rows) + '</div>'
 
 
-def dlist(lang, rows, s):
+def dlist(lang, rows, s, compact=False):
     out = ''
     for r in rows:
         t, d, h, i = r[:4]
         tag = f'<em class="tag">{s["needPlan"]}</em>' if len(r) > 4 and r[4] == 'pro' else ''
-        out += f'<li><a href="{url(lang, h)}"><span class="tile tile--sm">{ico(i)}</span><span><b>{t}{tag}</b><small>{d}</small></span></a></li>'
+        sm = '' if compact else f'<small>{d}</small>'
+        out += f'<li><a href="{url(lang, h)}"><span class="tile tile--sm">{ico(i)}</span><span><b>{t}{tag}</b>{sm}</span></a></li>'
     return out
 
 
@@ -254,14 +261,14 @@ def build(lang):
               f'<a href="en.html" hreflang="en" lang="en" aria-current="{str(lang=="en").lower()}">EN</a></div>')
     cards = ''.join(f'<section class="card"><h2>{h}</h2><ul>' + ''.join(f'<li>{x}</li>' for x in li) + '</ul></section>' for h, li in s['cards'])
     trends = ''.join(f'<li>{x}</li>' for x in s['trends'])
-    limits = ''.join(
-        f'<li><span>{n}</span><b>{v}</b>' + (usage_bar(p, f'{n}: {v}') if p is not None else '') + '</li>' for n, v, p in s['limits'])
-    plan_card = (f'<div class="plan-card"><p class="p-title">{s["planCardH"]}</p>'
-                 f'<p class="plan-card__name">{s["planName"]} <span class="pill">{s["planKind"]}</span></p>'
-                 f'<ul class="limits">{limits}</ul>'
-                 f'<div class="plan-next"><b>{s["nextH"]}</b><span>{s["nextL"]}</span></div>'
-                 f'<div class="plan-card__act"><a class="btn btn--soft" href="{url(lang, "/pricing")}">{s["cmpPlans"]}</a>'
-                 f'<a class="btn btn--ghost" href="{url(lang, "/upgrade")}">{s["managePlan"]}</a></div></div>')
+    mn, mv, mp = s['limits'][0]
+    incl = ''.join(f'<li>{ico("check", "ico ico--sm")}{x}</li>' for x in s['incl'])
+    plan_card = (f'<div class="plan-card">'
+                 f'<p class="plan-card__name"><span class="sr-only">{s["planCardH"]}: </span>{s["planName"]} <span class="pill">{s["planKind"]}</span></p>'
+                 f'<div class="plan-use"><span>{mn}</span><b>{mv}</b>{usage_bar(mp, f"{mn}: {mv}")}</div>'
+                 f'<p class="sr-only">{s["inclH"]}</p><ul class="incl">{incl}</ul>'
+                 f'<a class="btn btn--up btn--block" href="{url(lang, "/upgrade")}">{ico("zap", "ico ico--sm")}{s["upgrade"]}</a>'
+                 f'<p class="plan-card__next">{s["nextShort"]}. <a href="{url(lang, "/pricing")}">{s["cmpPlans"]}</a></p></div>')
     profile = (f'<div class="who"><span class="avatar avatar--lg" aria-hidden="true">{s["uName"][0]}</span>'
                f'<span><b>{s["uName"]}</b><small>{s["uMail"]}</small></span></div>')
     cab_cols = ''.join(col(lang, g, rows, s['cab'], s, member=True) for g, rows in s['cabGroups'])
@@ -270,7 +277,7 @@ def build(lang):
     card_l = ''.join(f'<li>{ico("check", "ico ico--sm")}{x}</li>' for x in s['cardL'])
     mon_used = s['limits'][0][1]
 
-    d_cab = ''.join(dsec(f'd-cab-{k}', g, f'<ul>{dlist(lang, rows, s)}</ul>', sub=True) for k, (g, rows) in enumerate(s['cabGroups']))
+    d_cab = ''.join(dsec(f'd-cab-{k}', g, f'<ul>{dlist(lang, rows, s, compact=True)}</ul>', sub=True) for k, (g, rows) in enumerate(s['cabGroups']))
     d_prod = ''.join(f'<p class="d-sub">{g}</p><ul>{dlist(lang, rows, s)}</ul>' for g, rows in s['prod'])
     d_res = ''.join(f'<p class="d-sub">{g}</p><ul>{dlist(lang, rows, s)}</ul>' for g, rows in s['res_'])
 
@@ -340,7 +347,8 @@ def build(lang):
         <div class="acct-main__head"><a class="cab-link" href="{url(lang, "/dashboard")}" data-idx="{s["cab"]}" data-icon="layout-dashboard" data-member="1">{ico("layout-dashboard")}{s["cabOpen"]}</a>
           <a class="btn btn--primary" href="{url(lang, "/monitors")}">{ico("plus", "ico ico--sm")}{s["addMon"]}</a></div>
         <div class="acct-cols">{cab_cols}</div>
-        <div class="acct-main__foot"><a href="{url(lang, "/logout")}">{ico("log-out", "ico ico--sm")}{s["logout"]}</a></div>
+        <div class="acct-main__foot"><a class="status-line" href="{url(lang, "/incidents")}"><span class="dot" aria-hidden="true"></span>{s["statusOk"]}</a>
+          <a class="btn btn--out" href="{url(lang, "/logout")}">{ico("log-out", "ico ico--sm")}{s["logout"]}</a></div>
       </div>
     </div>
   </div>
@@ -362,7 +370,7 @@ def build(lang):
   {dsec("d-tools", s["tools"], f'<div id="d-tools-list"></div><a class="d-row" href="{url(lang, "/tools")}">{ico("layout-dashboard")}{s["toolsAll"]}: <span data-tools-total></span></a>')}
   {dsec("d-res", s["res"], d_res)}
   <a class="d-link" href="{url(lang, "/pricing")}">{s["pricing"]}</a>
-  <a class="d-link member" href="{url(lang, "/logout")}">{s["logout"]}</a>
+  <div class="d-out member"><a class="btn btn--out btn--block" href="{url(lang, "/logout")}">{ico("log-out", "ico ico--sm")}{s["logout"]}</a></div>
   <div class="d-lang"><span>{s["langRow"]}</span>{langsw}</div>
 </div>
 
