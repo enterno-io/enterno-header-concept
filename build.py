@@ -61,7 +61,7 @@ T = {
   # вошедший пользователь (данные демо)
   uName='Анна', uMail='anna@example.ru', planName='Разведчик', planKind='бесплатный тариф',
   btnPlan='Тариф «Разведчик»', acctLabel='Кабинет и тариф',
-  usage='Мониторы', usageOf='из', usageAria='Мониторы: занято 3 из 10 по тарифу «Разведчик». Открыть мониторы',
+  usage='Мониторы', usageOf='из', usageAria='Тариф «Разведчик», Мониторы 3 из 10. Открыть мониторы',
   cab='Кабинет', cabOpen='Открыть кабинет', addMon='Добавить монитор',
   planCardH='Ваш тариф', limits=[('Мониторы', '3 из 10', 30), ('Интервал проверки', 'раз в 5 минут', None), ('История', '14 дней', None), ('Регионы проверки', '1', None)],
   cmpPlans='Сравнить тарифы', managePlan='Тариф и оплата', upgrade='Повысить тариф', inclH='Входит в тариф',
@@ -70,7 +70,7 @@ T = {
   statusOk='3 монитора работают, открытых инцидентов нет',
   st=dict(
    usage={'free-low': ('3 из 10', 30), 'free-high': ('9 из 10', 90), 'paid-low': ('42 из 150', 28), 'paid-high': ('141 из 150', 94)},
-   aria='Мониторы: занято %s по тарифу «%p». Открыть мониторы', left={'free': 'Остался 1 монитор', 'paid': 'Осталось 9 мониторов'},
+   aria='Тариф «%p», Мониторы %s. Открыть мониторы', left={'free': 'Остался 1 монитор', 'paid': 'Осталось 9 мониторов'},
    plan={'free': 'Разведчик', 'paid': 'Штурман'}, btnPlan={'free': 'Тариф «Разведчик»', 'paid': 'Тариф «Штурман»'}),
   upShort='Повысить', upAria='Повысить тариф: мониторы почти закончились',
   paidKind='платный тариф', paidIncl=['Проверка раз в минуту', 'История 90 дней', '12 регионов проверки', 'Массовая проверка до 50 адресов', 'RUM: Web Vitals посетителей', 'Команда до 5 человек, еженедельные отчеты'],
@@ -164,7 +164,7 @@ T = {
   ],
   uName='Anna', uMail='anna@example.com', planName='Scout', planKind='free plan',
   btnPlan='Plan “Scout”', acctLabel='Dashboard and plan',
-  usage='Monitors', usageOf='of', usageAria='Monitors: 3 of 10 used on the Scout plan. Open monitors',
+  usage='Monitors', usageOf='of', usageAria='Plan “Scout”, Monitors 3 of 10. Open monitors',
   cab='Dashboard', cabOpen='Open dashboard', addMon='Add monitor',
   planCardH='Your plan', limits=[('Monitors', '3 of 10', 30), ('Check interval', 'every 5 minutes', None), ('History', '14 days', None), ('Check regions', '1', None)],
   cmpPlans='Compare plans', managePlan='Plan & billing', upgrade='Upgrade plan', inclH='Included',
@@ -173,7 +173,7 @@ T = {
   statusOk='3 monitors up, no open incidents',
   st=dict(
    usage={'free-low': ('3 of 10', 30), 'free-high': ('9 of 10', 90), 'paid-low': ('42 of 150', 28), 'paid-high': ('141 of 150', 94)},
-   aria='Monitors: %s used on the %p plan. Open monitors', left={'free': '1 monitor left', 'paid': '9 monitors left'},
+   aria='Plan “%p”, Monitors %s. Open monitors', left={'free': '1 monitor left', 'paid': '9 monitors left'},
    plan={'free': 'Scout', 'paid': 'Navigator'}, btnPlan={'free': 'Plan “Scout”', 'paid': 'Plan “Navigator”'}),
   upShort='Upgrade', upAria='Upgrade plan: you are almost out of monitors',
   paidKind='paid plan', paidIncl=['Checks every minute', '90 days of history', '12 check regions', 'Batch check up to 50 addresses', 'RUM: visitor Web Vitals', 'Team of up to 5, weekly reports'],
@@ -354,7 +354,7 @@ def build(lang):
       <a class="btn btn--ghost guest" href="{url(lang, "/login")}">{s["login"]}</a>
       <a class="btn btn--primary guest" href="{url(lang, "/register")}">{s["signup"]}</a>
       <a class="usage member" href="{url(lang, "/monitors")}" aria-label="{s["usageAria"]}">
-        <span class="usage__top"><span class="usage__l">{s["usage"]}</span><b data-st-used>{mon_used}</b></span>{usage_bar(30, "")}
+        <span class="usage__top"><span class="usage__l">{s["usage"]}</span> <b data-st-used>{mon_used}</b></span>{usage_bar(30, "")}
       </a>
       <a class="btn btn--up btn--sm up-cta member" href="{url(lang, "/upgrade")}" aria-label="{s["upAria"]}">{ico("zap", "ico ico--sm")}{s["upShort"]}</a>
       <button type="button" class="acct__btn member" data-panel aria-expanded="false" aria-controls="p-acct">
@@ -408,7 +408,7 @@ def build(lang):
   <div class="d-acct member">
     {profile}{team_sw("team-d")}
     <a class="status-line" href="{url(lang, "/incidents")}"><span class="dot" aria-hidden="true"></span><span class="ok-only">{s["statusOk"]}</span><span class="inc-only">{s["statusInc"]}</span></a>
-    <a class="d-usage" href="{url(lang, "/monitors")}" aria-label="{s["usageAria"]}"><span><span class="usage__l" data-st-plan-btn>{s["btnPlan"]}</span><b>{s["usage"]} <span data-st-used>{mon_used}</span></b></span>{usage_bar(30, "")}</a>
+    <a class="d-usage" href="{url(lang, "/monitors")}" aria-label="{s["usageAria"]}"><span><span class="usage__l" data-st-plan-btn>{s["btnPlan"]}</span> <b>{s["usage"]} <span data-st-used>{mon_used}</span></b></span>{usage_bar(30, "")}</a>
     <a class="btn btn--primary btn--block" href="{url(lang, "/monitors")}">{ico("plus", "ico ico--sm")}{s["addMon"]}</a>
   </div>
   <button type="button" class="d-search" data-cmd-open>{ico("search")}{s["search"]}</button>
